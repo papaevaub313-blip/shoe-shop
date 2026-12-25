@@ -527,7 +527,7 @@
                          "\n👟 Заказ:\n" + itemsText + "\n\n" +
                          "💰 ИТОГО: " + total.toLocaleString() + " ₽";
 
-            const apiUrl = "https://telegram.org" + "/bot" + BOT_TOKEN + "/sendMessage";
+            const apiUrl = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage";
 
             try {
                 const res = await fetch(apiUrl, {
