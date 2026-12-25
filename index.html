@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Магазин обуви</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 14px 14px 90px;
+            background-color: var(--tg-theme-bg-color, #ffffff);
+            color: var(--tg-theme-text-color, #111111);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .header h2 { margin: 0; font-size: 20px; }
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--tg-theme-hint-color, #ccc);
+            background: transparent;
+            color: var(--tg-theme-text-color, #111);
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #fff);
+            border-color: transparent;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .card {
+            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .card img {
+            width: 100%;
+            height: 135px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #e5e5ea;
+        }
+        .title {
+            font-weight: 600;
+            font-size: 14px;
+            margin: 8px 0 4px;
+            line-height: 1.25;
+        }
+        .price {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: var(--tg-theme-text-color, #000);
+        }
+        select, input {
+            width: 100%;
+            padding: 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(128,128,128,0.3);
+            background: var(--tg-theme-bg-color, #fff);
+            color: var(--tg-theme-text-color, #000);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            background-color: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--tg-theme-hint-color, #999);
+            color: var(--tg-theme-text-color, #111);
+            margin-top: 8px;
+        }
+        #checkout-screen { display: none; }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .remove-btn {
+            background: #ff3b30;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .bottom-bar {
+            position: fixed;
+            bottom: 12px;
+            left: 14px;
+            right: 14px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="shop-screen">
+        <div class="header">
+            <h2>👟 Каталог обуви</h2>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">Все модели</button>
+            <button class="filter-btn" onclick="filterCategory('sneakers', this)">Кроссовки</button>
+            <button class="filter-btn" onclick="filterCategory('classic', this)">Классика / Кеды</button>
+        </div>
+
+        <div id="catalog" class="grid"></div>
+    </div>
+
+    <div id="checkout-screen">
+        <h2>🛒 Ваш заказ</h2>
+        <div id="cart-list"></div>
+        <p style="font-size: 17px; font-weight: 700;">Итого: <span id="total-sum">0</span> ₽</p>
+
+        <input type="text" id="client-name" placeholder="Ваше имя">
+        <input type="tel" id="client-phone" placeholder="Номер телефона (+7...)">
+        <select id="delivery-type">
+            <option value="Самовывоз из магазина">Самовывоз из магазина</option>
+            <option value="Доставка по городу">Доставка по городу</option>
+        </select>
+        <input type="text" id="client-address" placeholder="Адрес (если нужна доставка)">
+
+        <button class="btn" id="submit-btn" onclick="submitOrder()">Оформить заказ</button>
+        <button class="btn btn-secondary" onclick="showShop()">← Вернуться в каталог</button>
+    </div>
+
+    <div class="bottom-bar" id="bottom-bar" style="display: none;">
+        <button class="btn" id="open-cart-btn" onclick="showCheckout()">Корзина (0)</button>
+    </div>
+
+    <script>
+        const BOT_TOKEN = "9068753341:AAEeLwUbvueAwK_5iKmIJxzQq5PC4MVuKyY";
+        const ADMIN_ID = "8978328071";
+
+        const PRODUCTS = [
+            {
+                id: 1,
+                category: "sneakers",
+                name: "Nike Air Force 1 Low White",
+                price: 6500,
+                sizes: ["40", "41", "42", "43", "44"],
+                img: "https://unsplash.com"
+            },
+            {
+                id: 2,
+                category: "classic",
+                name: "Adidas Campus 00s Core Black",
+                price: 7200,
+                sizes: ["39", "40", "41", "42", "43"],
+                img: "https://unsplash.com"
+            },
+            {
+                id: 3,
+                category: "sneakers",
+                name: "New Balance 530 White Silver",
+                price: 7800,
+                sizes: ["38", "39", "40", "41", "42"],
+                img: "https://unsplash.com"
+            },
+            {
+                id: 4,
+                category: "classic",
+                name: "Nike Dunk Low Panda",
+                price: 6900,
+                sizes: ["40", "41", "42", "43"],
+                img: "https://unsplash.com"
+            }
+        ];
+
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        let cart = [];
+        let currentCategory = "all";
+
+        function renderCatalog() {
+            const container = document.getElementById("catalog");
+            container.innerHTML = "";
+
+            const filtered = currentCategory === "all"
+                ? PRODUCTS
+                : PRODUCTS.filter(p => p.category === currentCategory);
+
+            filtered.forEach(p => {
+                const sizeOptions = p.sizes.map(s => `<option value="${s}">Размер: ${s}</option>`).join("");
+                container.innerHTML += `
+                    <div class="card">
+                        <div>
+                            <img src="${p.img}" alt="${p.name}">
+                            <div class="title">${p.name}</div>
+                            <div class="price">${p.price.toLocaleString()} ₽</div>
+                        </div>
+                        <div>
+                            <select id="size-${p.id}">${sizeOptions}</select>
+                            <button class="btn" onclick="addToCart(${p.id})">В корзину</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderCatalog();
+        }
+
+        function addToCart(id) {
+            const item = PRODUCTS.find(p => p.id === id);
+            const size = document.getElementById(`size-${id}`).value;
+            cart.push({ uid: Date.now() + Math.random(), name: item.name, price: item.price, size: size });
+            updateBottomBar();
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+        }
+
+        function removeFromCart(uid) {
+            cart = cart.filter(i => i.uid !== uid);
+            renderCartList();
+            updateBottomBar();
+            if (cart.length === 0) showShop();
+        }
+
+        function updateBottomBar() {
+            const bar = document.getElementById("bottom-bar");
+            const btn = document.getElementById("open-cart-btn");
+            if (cart.length > 0) {
+                bar.style.display = "block";
+                const sum = cart.reduce((acc, i) => acc + i.price, 0);
+                btn.innerText = `Корзина (${cart.length} шт. • ${sum.toLocaleString()} ₽)`;
+            } else {
+                bar.style.display = "none";
+            }
+        }
+
+        function showCheckout() {
+            document.getElementById("shop-screen").style.display = "none";
+            document.getElementById("bottom-bar").style.display = "none";
+            document.getElementById("checkout-screen").style.display = "block";
+            if (tg.initDataUnsafe?.user?.first_name && !document.getElementById("client-name").value) {
+                document.getElementById("client-name").value = tg.initDataUnsafe.user.first_name;
+            }
+            renderCartList();
+        }
+
+        function showShop() {
+            document.getElementById("checkout-screen").style.display = "none";
+            document.getElementById("shop-screen").style.display = "block";
+            updateBottomBar();
+        }
+
+        function renderCartList() {
+            const list = document.getElementById("cart-list");
+            list.innerHTML = cart.map(i => `
+                <div class="cart-item">
+                    <div><b>${i.name}</b><br><small>Размер: ${i.size} • ${i.price.toLocaleString()} ₽</small></div>
+                    <button class="remove-btn" onclick="removeFromCart(${i.uid})">✕</button>
+                </div>
+            `).join("");
+            const sum = cart.reduce((acc, i) => acc + i.price, 0);
+            document.getElementById("total-sum").innerText = sum.toLocaleString();
+        }
+
+        async function submitOrder() {
+            const name = document.getElementById("client-name").value.trim() || "Не указано";
+            const phone = document.getElementById("client-phone").value.trim();
+            const delivery = document.getElementById("delivery-type").value;
+            const address = document.getElementById("client-address").value.trim();
+
+            if (!phone) {
+                alert("Укажите номер телефона для связи!");
+                return;
+            }
+
+            const btn = document.getElementById("submit-btn");
+            btn.disabled = true;
+            btn.innerText = "Отправка...";
+
+            const username = tg.initDataUnsafe?.user?.username ? `@${tg.initDataUnsafe.user.username}` : "без юзернейма";
+            const total = cart.reduce((acc, i) => acc + i.price, 0);
+            const itemsText = cart.map((i, idx) => `${idx + 1}. ${i.name} (размер ${i.size}) — ${i.price} ₽`).join("\n");
+
+            const text = `🔥 НОВЫЙ ЗАКАЗ ИЗ MINI APP!\n\n` +
+                         `👤 Имя: ${name} (${username})\n` +
+                         `📞 Телефон: ${phone}\n` +
+                         `🚚 Получение: ${delivery}\n` +
+                         (address ? `📍 Адрес: ${address}\n` : ``) +
+                         `\n👟 Заказ:\n${itemsText}\n\n` +
+                         `💰 ИТОГО: ${total.toLocaleString()} ₽`;
+
+            try {
+                const res = await fetch(`https://telegram.org{BOT_TOKEN}/sendMessage`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id: ADMIN_ID, text: text })
+                });
+
+                if (res.ok) {
+                    alert("✅ Заказ принят! Продавец скоро свяжется с вами.");
+                    cart = [];
+                    showShop();
+                } else {
+                    alert("Ошибка отправки. Зайдите в бота и нажмите /start.");
+                }
+            } catch (e) {
+                alert("Ошибка сети. Попробуйте ещё раз.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Оформить заказ";
+            }
+        }
+
+        renderCatalog();
+    </script>
+</body>
+</html>
