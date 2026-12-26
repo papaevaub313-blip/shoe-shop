@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>New Year Sneaker Boutique</title>
+    <script>
+        document.write('<script src="https://telegram.org' + '/js/telegram-web-app.js"><\/script>');
+    </script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 26px 14px 90px;
+            background: radial-gradient(circle at top, #1b243b 0%, #0b0f19 65%, #070a12 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        .garland {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            z-index: 500;
+            pointer-events: none;
+            border-top: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        .bulb {
+            width: 8px;
+            height: 12px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            animation: glow 1.6s infinite alternate;
+        }
+        .bulb:nth-child(4n+1) { background: #ff3b30; box-shadow: 0 2px 10px #ff3b30; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #ffd60a; box-shadow: 0 2px 10px #ffd60a; animation-delay: 0.4s; }
+        .bulb:nth-child(4n+3) { background: #30d158; box-shadow: 0 2px 10px #30d158; animation-delay: 0.8s; }
+        .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 1.2s; }
+        @keyframes glow {
+            0% { opacity: 0.35; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ffffff 0%, #fde68a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-toggle {
+            background: rgba(251, 191, 36, 0.15);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .search-box { margin-bottom: 12px; }
+        .search-box input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 14px;
+            margin: 0;
+            outline: none;
+        }
+        .search-box input::placeholder { color: #94a3b8; }
+        .ny-banner {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 45%, #450a0a 100%);
+            border: 1px solid rgba(253, 224, 71, 0.35);
+            color: #ffffff;
+            padding: 14px 15px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(153, 27, 27, 0.35);
+        }
+        .ny-banner h4 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #fef08a; }
+        .ny-banner p { margin: 0; font-size: 12px; color: #fecaca; }
+        .ny-banner-icon { font-size: 28px; margin-left: 10px; }
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 8px;
+        }
+        .filter-btn {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: #ffffff;
+            border-color: rgba(253, 224, 71, 0.5);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .ny-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border: 1px solid rgba(253, 224, 71, 0.4);
+            color: #fef08a;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 7px;
+        }
+        .fav-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.75);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 11px;
+            background: #1e293b;
+        }
+        .title { font-weight: 700; font-size: 13.5px; margin: 8px 0 3px; line-height: 1.25; color: #f8fafc; }
+        .stock { font-size: 11.5px; color: #94a3b8; margin-bottom: 4px; }
+        .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+        .price { font-weight: 800; font-size: 15.5px; color: #fde047; }
+        .old-price { font-size: 12px; text-decoration: line-through; color: #64748b; }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 13.5px;
+            margin-bottom: 8px;
+        }
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #111827;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 11px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .remove-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            line-height: 1.45;
+            color: #e2e8f0;
+        }
+        .info-card h4 { margin: 0 0 6px; font-size: 15px; color: #fde047; }
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(11, 15, 25, 0.94);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(253, 224, 71, 0.2);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px 12px;
+            z-index: 200;
+        }
+        .tab-item {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+        .tab-item.active { color: #fde047; }
+        .tab-icon { font-size: 19px; }
+        .badge {
+            position: absolute;
+            top: -3px;
+            right: -6px;
+            background: #dc2626;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 10px;
+        }
+        .admin-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(253, 224, 71, 0.25);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+        .file-label {
+            display: block;
+            padding: 11px;
+            border: 1px dashed #fde047;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fde047;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="snow-canvas"></canvas>
+
+    <div class="garland">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+
+    <div id="shop-screen" class="screen active">
+        <div class="header">
+            <h2>🎄 Winter Drop 2027</h2>
+            <button id="admin-btn" class="admin-toggle" style="display:none;" onclick="switchTab('admin-screen')">⚙️ Админ</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="🔍 Найти кроссовки (Nike, Adidas, NB)..." oninput="renderCatalog()">
+        </div>
+
+        <div class="ny-banner">
+            <div>
+                <h4>🎄 Новогодняя коллекция 2027</h4>
+                <p>Выбирай размер и забирай свою пару к праздникам</p>
+            </div>
+            <div class="ny-banner-icon">🎁</div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">❄️ Все пары</button>
+            <button class="filter-btn" onclick="filterCategory('sneakers', this)">Кроссовки</button>
+            <button class="filter-btn" onclick="filterCategory('classic', this)">Кеды</button>
+            <button class="filter-btn" onclick="filterCategory('winter', this)">Зимние</button>
+        </div>
+
+        <div id="catalog" class="grid"><p style="color:#94a3b8;">Загрузка каталога...</p></div>
+    </div>
+
+    <div id="fav-screen" class="screen">
+        <div class="header">
+            <h2>❤️ Избранное</h2>
+        </div>
+        <div id="fav-grid" class="grid"></div>
+    </div>
+
+    <div id="checkout-screen" class="screen">
+        <div class="header">
+            <h2>🎁 Новогодняя корзина</h2>
+        </div>
+        <div id="cart-list"></div>
+
+        <div id="checkout-form" style="display:none;">
+            <p style="font-size: 18px; font-weight: 800; margin: 12px 0; color:#fde047;">Итого: <span id="total-sum">0</span> ₽</p>
+
+            <input type="text" id="client-name" placeholder="Ваше имя">
+            <input type="tel" id="client-phone" placeholder="Номер телефона (+7...)">
+            <select id="delivery-type">
+                <option value="Самовывоз из магазина">Самовывоз из магазина</option>
+                <option value="Доставка курьером по городу">Доставка курьером по городу</option>
+                <option value="Отправка СДЭК по России">Отправка СДЭК по России</option>
+            </select>
+            <input type="text" id="client-address" placeholder="Адрес доставки или ПВЗ СДЭК">
+
+            <button class="btn" id="submit-btn" onclick="submitOrder()">🎄 Оформить заказ</button>
+        </div>
+    </div>
+
+    <div id="info-screen" class="screen">
+        <div class="header">
+            <h2>✨ О магазине</h2>
+        </div>
+        <div class="info-card">
+            <h4>🎄 График работы в праздники</h4>
+            <p>Работаем ежедневно с 10:00 до 21:00 без выходных.<br>Бесплатная примерка перед покупкой при самовывозе и доставке курьером.</p>
+        </div>
+        <div class="info-card">
+            <h4>🚚 Доставка по городу и РФ</h4>
+            <p>• Самовывоз — в день заказа.<br>• Курьер по городу — за 1–2 часа.<br>• Быстрая отправка СДЭК в любой город России.</p>
+        </div>
+        <div class="info-card">
+            <h4>🎁 Подарочная упаковка и обмен</h4>
+            <p>Если берёте пару в подарок на Новый год и не угадали с размером — обменяем в течение 14 дней.</p>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="screen">
+        <div class="header">
+            <h2>⚙️ Управление (Облако)</h2>
+        </div>
+
+        <div class="admin-box">
+            <h3 style="margin-top:0; color:#fde047;">Добавить новую пару</h3>
+            <label class="file-label" for="new-photo-file" id="file-label-text">📷 Загрузить фото с телефона</label>
+            <input type="file" id="new-photo-file" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+            <input type="text" id="new-photo-url" placeholder="Или прямая ссылка на фото (https://...)">
+
+            <input type="text" id="new-name" placeholder="Название (например: Nike Dunk Low)">
+            <select id="new-category">
+                <option value="sneakers">Категория: Кроссовки</option>
+                <option value="classic">Категория: Кеды</option>
+                <option value="winter">Категория: Зимние</option>
+            </select>
+            <input type="number" id="new-price" placeholder="Цена, ₽ (например: 6500)">
+            <input type="number" id="new-old-price" placeholder="Старая цена без скидки, ₽ (необязательно)">
+            <input type="text" id="new-sizes" placeholder="Размеры через запятую (40, 41, 42, 43)">
+            <input type="number" id="new-qty" placeholder="Количество пар в наличии (например: 5)">
+
+            <button class="btn btn-gold" id="add-prod-btn" onclick="addNewProduct()">+ Сохранить в облако</button>
+        </div>
+
+        <h3 style="color:#fde047;">Товары в базе</h3>
+        <div id="admin-list"></div>
+    </div>
+
+    <div class="tab-bar">
+        <button class="tab-item active" id="tab-shop" onclick="switchTab('shop-screen', this)">
+            <span class="tab-icon">🎄</span>
+            <span>Витрина</span>
+        </button>
+        <button class="tab-item" id="tab-fav" onclick="switchTab('fav-screen', this)">
+            <span class="tab-icon">❤️</span>
+            <span>Избранное</span>
+            <span class="badge" id="fav-badge" style="display:none;">0</span>
+        </button>
+        <button class="tab-item" id="tab-cart" onclick="switchTab('checkout-screen', this)">
+            <span class="tab-icon">🎁</span>
+            <span>Корзина</span>
+            <span class="badge" id="cart-badge" style="display:none;">0</span>
+        </button>
+        <button class="tab-item" id="tab-info" onclick="switchTab('info-screen', this)">
+            <span class="tab-icon">✨</span>
+            <span>Инфо</span>
+        </button>
+    </div>
+
+    <script>
+        (function initSnowAndSnowballs() {
+            const canvas = document.getElementById("snow-canvas");
+            const ctx = canvas.getContext("2d");
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+            window.addEventListener("resize", function() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 40 }, function() {
+                return { x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.4 + 0.8, d: Math.random() * 0.8 + 0.3 };
+            });
+
+            let snowballs = [];
+            let splashes = [];
+
+            function spawnSnowball(x, y) {
+                snowballs.push({
+                    x: x,
+                    y: y,
+                    r: 16,
+                    alpha: 1,
+                    scale: 0.4
+                });
+                for (let i = 0; i < 14; i++) {
+                    const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4 - 0.2);
+                    const speed = Math.random() * 4.5 + 1.5;
+                    splashes.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1,
+                        r: Math.random() * 3.5 + 1.5,
+                        alpha: 1
+                    });
+                }
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                    window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
+                }
+            }
+
+            document.addEventListener("pointerdown", function(e) {
+                spawnSnowball(e.clientX, e.clientY);
+            });
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+
+                ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+                ctx.beginPath();
+                flakes.forEach(function(f) {
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                });
+                ctx.fill();
+                flakes.forEach(function(f) {
+                    f.y += f.d;
+                    f.x += Math.sin(f.y * 0.02) * 0.35;
+                    if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+                });
+
+                for (let i = snowballs.length - 1; i >= 0; i--) {
+                    const sb = snowballs[i];
+                    sb.scale += (1 - sb.scale) * 0.25;
+                    sb.alpha -= 0.045;
+                    if (sb.alpha <= 0) {
+                        snowballs.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = sb.alpha;
+                    const grad = ctx.createRadialGradient(sb.x - 3, sb.y - 3, 2, sb.x, sb.y, sb.r * sb.scale);
+                    grad.addColorStop(0, "#ffffff");
+                    grad.addColorStop(0.7, "#e0f2fe");
+                    grad.addColorStop(1, "rgba(186, 230, 253, 0)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(sb.x, sb.y, sb.r * sb.scale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                for (let i = splashes.length - 1; i >= 0; i--) {
+                    const sp = splashes[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.15;
+                    sp.alpha -= 0.032;
+                    if (sp.alpha <= 0) {
+                        splashes.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = sp.alpha;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        const SUPABASE_URL = "https://xodxafwmtopvpblawsrm" + ".supabase.co";
+        const SUPABASE_KEY = "sb_publishable_vEv2utLG8nTrlj3YBxb3hw_5YMIlcwj";
+        const BOT_TOKEN = "9198734101:AAG_sIbGtw0LQUGkop4mJF_CsGZn7-9gZSs";
+        const ADMIN_ID = "1535985029";
+
+        const DEMO_PRODUCTS = [
+            {
+                id: 101, isDemo: true, category: "sneakers",
+                name: "Nike Air Force 1 Low White", price: 6500, old_price: 8200,
+                sizes: "40, 41, 42, 43, 44", qty: 5,
+                img: "https://unsplash.com"
+            },
+            {
+                id: 102, isDemo: true, category: "classic",
+                name: "Adidas Campus 00s Core Black", price: 7200, old_price: 8900,
+                sizes: "39, 40, 41, 42, 43", qty: 4,
+                img: "https://unsplash.com"
+            },
+            {
+                id: 103, isDemo: true, category: "sneakers",
+                name: "New Balance 530 White Silver", price: 7800, old_price: 9400,
+                sizes: "38, 39, 40, 41, 42", qty: 3,
+                img: "https://unsplash.com"
+            },
+            {
+                id: 104, isDemo: true, category: "winter",
+                name: "Nike Dunk Low Retro Panda", price: 6900, old_price: 8500,
+                sizes: "40, 41, 42, 43", qty: 6,
+                img: "https://unsplash.com"
+            }
+        ];
+
+        let products = [];
+        let favorites = JSON.parse(localStorage.getItem("shoe_favs_cloud")) || [];
+        let cart = [];
+        let currentCategory = "all";
+        let selectedBlob = null;
+
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor("#0b0f19");
+        }
+
+        const currentUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id);
+        if (currentUserId === ADMIN_ID) {
+            document.getElementById("admin-btn").style.display = "block";
+        }
+
+        function sbHeaders(extra) {
+            return Object.assign({
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json"
+            }, extra || {});
+        }
+
+        async function loadProductsFromCloud() {
+            try {
+                const res = await fetch(SUPABASE_URL + "/rest/v1/products?select=*&order=id.desc", {
+                    headers: sbHeaders()
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    products = data.length > 0 ? data : DEMO_PRODUCTS;
+                } else {
+                    products = DEMO_PRODUCTS;
+                }
+            } catch (e) {
+                products = DEMO_PRODUCTS;
+            }
+            renderCatalog();
+            if (document.getElementById("admin-screen").classList.contains("active")) renderAdminList();
+        }
+
+        function updateBadges() {
+            const favBadge = document.getElementById("fav-badge");
+            const cartBadge = document.getElementById("cart-badge");
+            favBadge.style.display = favorites.length > 0 ? "block" : "none";
+            favBadge.innerText = favorites.length;
+            cartBadge.style.display = cart.length > 0 ? "block" : "none";
+            cartBadge.innerText = cart.length;
+        }
+
+        function switchTab(screenId, tabEl) {
+            document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+            document.getElementById(screenId).classList.add("active");
+
+            if (tabEl) {
+                document.querySelectorAll(".tab-item").forEach(function(t) { t.classList.remove("active"); });
+                tabEl.classList.add("active");
+            }
+
+            if (screenId === "shop-screen") renderCatalog();
+            if (screenId === "fav-screen") renderFavorites();
+            if (screenId === "checkout-screen") {
+                if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name && !document.getElementById("client-name").value) {
+                    document.getElementById("client-name").value = tg.initDataUnsafe.user.first_name;
+                }
+                renderCartList();
+            }
+            if (screenId === "admin-screen") renderAdminList();
+        }
+
+        function buildCardHTML(p) {
+            const outOfStock = p.qty <= 0;
+            const isFav = favorites.includes(p.id);
+            const sizesArr = String(p.sizes).split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+            const sizeOptions = sizesArr.map(function(s) { return '<option value="' + s + '">Размер: ' + s + '</option>'; }).join("");
+            const oldPriceHtml = p.old_price && p.old_price > p.price ? '<span class="old-price">' + Number(p.old_price).toLocaleString() + ' ₽</span>' : '';
+
+            return '<div class="card">' +
+                '<span class="ny-badge">❄️ 2027</span>' +
+                '<button class="fav-btn" onclick="toggleFav(' + p.id + ')">' + (isFav ? '❤️' : '🤍') + '</button>' +
+                '<div>' +
+                    '<img src="' + p.img + '" alt="' + p.name + '">' +
+                    '<div class="title">' + p.name + '</div>' +
+                    '<div class="stock">' + (outOfStock ? "❌ Нет в наличии" : "Осталось: " + p.qty + " шт.") + '</div>' +
+                    '<div class="price-row"><span class="price">' + Number(p.price).toLocaleString() + ' ₽</span>' + oldPriceHtml + '</div>' +
+                '</div>' +
+                '<div>' +
+                    '<select id="size-' + p.id + '" ' + (outOfStock ? "disabled" : "") + '>' + sizeOptions + '</select>' +
+                    '<button class="btn" onclick="addToCart(' + p.id + ')" ' + (outOfStock ? "disabled" : "") + '>' +
+                        (outOfStock ? "Распродано" : "🎁 В корзину") +
+                    '</button>' +
+                '</div>' +
+            '</div>';
+        }
+
+        function renderCatalog() {
+            const container = document.getElementById("catalog");
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+
+            const filtered = products.filter(function(p) {
+                const matchCat = currentCategory === "all" || p.category === currentCategory;
+                const matchSearch = !query || p.name.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = "<p style='grid-column: 1/-1; color:#94a3b8;'>Ничего не найдено.</p>";
+                return;
+            }
+            container.innerHTML = filtered.map(buildCardHTML).join("");
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById("fav-grid");
+            const favItems = products.filter(function(p) { return favorites.includes(p.id); });
+            if (favItems.length === 0) {
+                container.innerHTML = "<p style='grid-column: 1/-1; color:#94a3b8;'>Вы ещё не добавили модели в избранное.</p>";
+                return;
+            }
+            container.innerHTML = favItems.map(buildCardHTML).join("");
+        }
+
+        function toggleFav(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(function(f) { return f !== id; });
+            } else {
+                favorites.push(id);
+            }
+            localStorage.setItem("shoe_favs_cloud", JSON.stringify(favorites));
+            updateBadges();
+            renderCatalog();
+            if (document.getElementById("fav-screen").classList.contains("active")) renderFavorites();
+        }
+
+        function filterCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            renderCatalog();
+        }
+
+        function addToCart(id) {
+            const item = products.find(function(p) { return p.id === id; });
+            if (!item || item.qty <= 0) return;
+
+            const inCartCount = cart.filter(function(c) { return c.id === id; }).length;
+            if (inCartCount >= item.qty) {
+                alert("Доступно максимум " + item.qty + " шт.");
+                return;
+            }
+
+            const size = document.getElementById("size-" + id).value;
+            cart.push({ uid: Date.now() + Math.random(), id: item.id, isDemo: item.isDemo, name: item.name, price: Number(item.price), size: size });
+            updateBadges();
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        }
+
+        function removeFromCart(uid) {
+            cart = cart.filter(function(i) { return i.uid !== uid; });
+            updateBadges();
+            renderCartList();
+        }
+
+        function calcTotal() {
+            return cart.reduce(function(acc, i) { return acc + i.price; }, 0);
+        }
+
+        function renderCartList() {
+            const list = document.getElementById("cart-list");
+            const form = document.getElementById("checkout-form");
+
+            if (cart.length === 0) {
+                list.innerHTML = "<p style='color:#94a3b8;'>Корзина пуста. Выберите подарок в каталоге.</p>";
+                form.style.display = "none";
+                return;
+            }
+
+            form.style.display = "block";
+            list.innerHTML = cart.map(function(i) {
+                return '<div class="cart-item">' +
+                    '<div><b>' + i.name + '</b><br><small style="color:#94a3b8;">Размер: ' + i.size + ' • ' + i.price.toLocaleString() + ' ₽</small></div>' +
+                    '<button class="remove-btn" onclick="removeFromCart(' + i.uid + ')">✕</button>' +
+                '</div>';
+            }).join("");
+
+            document.getElementById("total-sum").innerText = calcTotal().toLocaleString();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById("file-label-text").innerText = "⏳ Подготовка фото...";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const maxW = 700;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(function(blob) {
+                        selectedBlob = blob;
+                        document.getElementById("file-label-text").innerText = "✅ Фото готово к загрузке!";
+                    }, "image/jpeg", 0.82);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadPhotoToSupabase(blob) {
+            const fileName = "shoe_" + Date.now() + "_" + Math.floor(Math.random() * 1000) + ".jpg";
+            const uploadUrl = SUPABASE_URL + "/storage/v1/object/photos/" + fileName;
+            const res = await fetch(uploadUrl, {
+                method: "POST",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "image/jpeg"
+                },
+                body: blob
+            });
+            if (!res.ok) throw new Error("Ошибка загрузки фото");
+            return SUPABASE_URL + "/storage/v1/object/public/photos/" + fileName;
+        }
+
+        async function addNewProduct() {
+            const name = document.getElementById("new-name").value.trim();
+            const category = document.getElementById("new-category").value;
+            const price = Number(document.getElementById("new-price").value);
+            const oldPrice = Number(document.getElementById("new-old-price").value) || 0;
+            const sizesRaw = document.getElementById("new-sizes").value.trim();
+            const qty = Number(document.getElementById("new-qty").value) || 1;
+            const urlInput = document.getElementById("new-photo-url").value.trim();
+
+            if (!name || !price || !sizesRaw) {
+                alert("Укажите название, цену и размеры!");
+                return;
+            }
+
+            const btn = document.getElementById("add-prod-btn");
+            btn.disabled = true;
+            btn.innerText = "⏳ Сохранение в облако...";
+
+            try {
+                let finalImg = (urlInput && urlInput.startsWith("http")) ? urlInput : "https://unsplash.com";
+                if (selectedBlob) {
+                    finalImg = await uploadPhotoToSupabase(selectedBlob);
+                }
+
+                const res = await fetch(SUPABASE_URL + "/rest/v1/products", {
+                    method: "POST",
+                    headers: sbHeaders({ "Prefer": "return=representation" }),
+                    body: JSON.stringify({
+                        category: category,
+                        name: name,
+                        price: price,
+                        old_price: oldPrice,
+                        sizes: sizesRaw,
+                        qty: qty,
+                        img: finalImg
+                    })
+                });
+
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error("База вернула ошибку: " + errText);
+                }
+
+                document.getElementById("new-name").value = "";
+                document.getElementById("new-price").value = "";
+                document.getElementById("new-old-price").value = "";
+                document.getElementById("new-sizes").value = "";
+                document.getElementById("new-qty").value = "";
+                document.getElementById("new-photo-url").value = "";
+                document.getElementById("file-label-text").innerText = "📷 Загрузить фото с телефона";
+                selectedBlob = null;
+
+                await loadProductsFromCloud();
+                alert("✅ Товар сохранён в облако! Теперь его видят все покупатели.");
+            } catch (e) {
+                alert("Ошибка: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "+ Сохранить в облако";
+            }
+        }
+
+        async function deleteProduct(id, isDemo) {
+            if (isDemo) {
+                alert("Это тестовая пара. Как только вы добавите свой первый товар, тестовые скроются автоматически.");
+                return;
+            }
+            if (!confirm("Удалить этот товар из облачной базы?")) return;
+            await fetch(SUPABASE_URL + "/rest/v1/products?id=eq." + id, {
+                method: "DELETE",
+                headers: sbHeaders()
+            });
+            await loadProductsFromCloud();
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById("admin-list");
+            list.innerHTML = products.map(function(p) {
+                return '<div class="cart-item">' +
+                    '<div><b>' + p.name + (p.isDemo ? ' (Демо)' : '') + '</b><br><small style="color:#94a3b8;">' + p.price + ' ₽ • Размеры: ' + p.sizes + ' • Остаток: ' + p.qty + ' шт.</small></div>' +
+                    '<button class="remove-btn" onclick="deleteProduct(' + p.id + ', ' + Boolean(p.isDemo) + ')">Удалить</button>' +
+                '</div>';
+            }).join("");
+        }
+
+        async function submitOrder() {
+            const name = document.getElementById("client-name").value.trim() || "Не указано";
+            const phone = document.getElementById("client-phone").value.trim();
+            const delivery = document.getElementById("delivery-type").value;
+            const address = document.getElementById("client-address").value.trim();
+
+            if (!phone) {
+                alert("Введите номер телефона!");
+                return;
+            }
+
+            const btn = document.getElementById("submit-btn");
+            btn.disabled = true;
+            btn.innerText = "Отправка...";
+
+            const username = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username)
+                ? "@" + tg.initDataUnsafe.user.username
+                : "без ника";
+            const total = calcTotal();
+            const itemsText = cart.map(function(i, idx) {
+                return (idx + 1) + ". " + i.name + " (размер " + i.size + ") — " + i.price + " ₽";
+            }).join("\n");
+
+            const text = "🎄 НОВЫЙ НОВОГОДНИЙ ЗАКАЗ!\n\n" +
+                         "👤 Клиент: " + name + " (" + username + ")\n" +
+                         "📞 Телефон: " + phone + "\n" +
+                         "🚚 Доставка: " + delivery + "\n" +
+                         (address ? "📍 Адрес: " + address + "\n" : "") +
+                         "\n👟 Состав заказа:\n" + itemsText + "\n\n" +
+                         "💰 ИТОГО К ОПЛАТЕ: " + total.toLocaleString() + " ₽";
+
+            const apiUrl = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id: ADMIN_ID, text: text })
+                });
+
+                if (res.ok) {
+                    for (const c of cart) {
+                        if (!c.isDemo) {
+                            const prod = products.find(function(p) { return p.id === c.id; });
+                            if (prod && prod.qty > 0) {
+                                const newQty = prod.qty - 1;
+                                await fetch(SUPABASE_URL + "/rest/v1/products?id=eq." + c.id, {
+                                    method: "PATCH",
+                                    headers: sbHeaders(),
+                                    body: JSON.stringify({ qty: newQty })
+                                });
+                            }
+                        }
+                    }
+
+                    cart = [];
+                    updateBadges();
+                    await loadProductsFromCloud();
+
+                    alert("🎄 Заказ оформлен! С наступающим Новым годом!");
+                    switchTab("shop-screen", document.getElementById("tab-shop"));
+                } else {
+                    alert("Ошибка отправки. Зайдите в бота и нажмите /start.");
+                }
+            } catch (e) {
+                alert("Ошибка сети. Попробуйте ещё раз.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "🎄 Оформить заказ";
+            }
+        }
+
+        updateBadges();
+        loadProductsFromCloud();
+    </script>
+</body>
+</html>
