@@ -324,7 +324,6 @@
         <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
     </div>
 
-    <!-- ВКЛАДКА 1: ВИТРИНА -->
     <div id="shop-screen" class="screen active">
         <div class="header">
             <h2>🎄 Winter Drop 2027</h2>
@@ -353,7 +352,6 @@
         <div id="catalog" class="grid"><p style="color:#94a3b8;">Загрузка каталога...</p></div>
     </div>
 
-    <!-- ВКЛАДКА 2: ИЗБРАННОЕ -->
     <div id="fav-screen" class="screen">
         <div class="header">
             <h2>❤️ Избранное</h2>
@@ -361,7 +359,6 @@
         <div id="fav-grid" class="grid"></div>
     </div>
 
-    <!-- ВКЛАДКА 3: КОРЗИНА -->
     <div id="checkout-screen" class="screen">
         <div class="header">
             <h2>🎁 Новогодняя корзина</h2>
@@ -390,7 +387,6 @@
         </div>
     </div>
 
-    <!-- ВКЛАДКА 4: ИНФО -->
     <div id="info-screen" class="screen">
         <div class="header">
             <h2>✨ О магазине</h2>
@@ -409,7 +405,6 @@
         </div>
     </div>
 
-    <!-- ВКЛАДКА 5: АДМИН-ПАНЕЛЬ -->
     <div id="admin-screen" class="screen">
         <div class="header">
             <h2>⚙️ Управление (Облако)</h2>
@@ -439,7 +434,6 @@
         <div id="admin-list"></div>
     </div>
 
-    <!-- НИЖНЕЕ МЕНЮ ВКЛАДОК -->
     <div class="tab-bar">
         <button class="tab-item active" id="tab-shop" onclick="switchTab('shop-screen', this)">
             <span class="tab-icon">🎄</span>
@@ -490,7 +484,6 @@
             draw();
         })();
 
-        // НАСТРОЙКИ SUPABASE И TELEGRAM
         const SUPABASE_URL = "https://xodxafwmtopvpblawsrm" + ".supabase.co";
         const SUPABASE_KEY = "sb_publishable_vEv2utLG8nTrlj3YBxb3hw_5YMIlcwj";
         const BOT_TOKEN = "9068753341:AAEeLwUbvueAwK_5iKmIJxzQq5PC4MVuKyY";
@@ -545,7 +538,6 @@
         function sbHeaders(extra) {
             return Object.assign({
                 "apikey": SUPABASE_KEY,
-                "Authorization": "Bearer " + SUPABASE_KEY,
                 "Content-Type": "application/json"
             }, extra || {});
         }
@@ -732,7 +724,6 @@
             document.getElementById("total-sum").innerText = calcTotal().toLocaleString();
         }
 
-        // Сжатие фото перед загрузкой в Supabase Storage
         function handleFileSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -766,7 +757,6 @@
                 method: "POST",
                 headers: {
                     "apikey": SUPABASE_KEY,
-                    "Authorization": "Bearer " + SUPABASE_KEY,
                     "Content-Type": "image/jpeg"
                 },
                 body: blob
@@ -794,7 +784,7 @@
             btn.innerText = "⏳ Сохранение в облако...";
 
             try {
-                let finalImg = urlInput || "https://unsplash.com";
+                let finalImg = (urlInput && urlInput.startsWith("http")) ? urlInput : "https://unsplash.com";
                 if (selectedBlob) {
                     finalImg = await uploadPhotoToSupabase(selectedBlob);
                 }
@@ -813,7 +803,10 @@
                     })
                 });
 
-                if (!res.ok) throw new Error("Ошибка сохранения в базу");
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error("База вернула ошибку: " + errText);
+                }
 
                 document.getElementById("new-name").value = "";
                 document.getElementById("new-price").value = "";
@@ -899,7 +892,6 @@
                 });
 
                 if (res.ok) {
-                    // Списываем остаток в облачной базе Supabase
                     for (const c of cart) {
                         if (!c.isDemo) {
                             const prod = products.find(function(p) { return p.id === c.id; });
