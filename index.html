@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Магазин обуви</title>
+    <title>Новогодний каталог обуви</title>
     <script>
         document.write('<script src="https://telegram.org' + '/js/telegram-web-app.js"><\/script>');
     </script>
@@ -15,14 +15,25 @@
             padding: 14px 14px 95px;
             background-color: var(--tg-theme-bg-color, #ffffff);
             color: var(--tg-theme-text-color, #111111);
+            overflow-x: hidden;
+        }
+        /* Снег на фоне */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
         }
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
-        .header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+        .header h2 { margin: 0; font-size: 20px; font-weight: 800; }
         .admin-toggle {
             background: var(--tg-theme-secondary-bg-color, #efefef);
             color: var(--tg-theme-text-color, #111);
@@ -32,6 +43,32 @@
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
+        }
+        /* Новогодний баннер */
+        .ny-banner {
+            background: linear-gradient(135deg, #c31432 0%, #240b36 100%);
+            color: #ffffff;
+            padding: 12px 14px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(195, 20, 50, 0.25);
+        }
+        .ny-banner-text h3 {
+            margin: 0 0 4px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .ny-banner-text p {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .ny-banner-icon {
+            font-size: 28px;
+            margin-left: 10px;
         }
         .filters {
             display: flex;
@@ -51,8 +88,8 @@
             cursor: pointer;
         }
         .filter-btn.active {
-            background: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #fff);
+            background: #d92638;
+            color: #ffffff;
             border-color: transparent;
         }
         .grid {
@@ -67,6 +104,19 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            position: relative;
+            border: 1px solid rgba(217, 38, 56, 0.15);
+        }
+        .ny-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: #d92638;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 6px;
         }
         .card img {
             width: 100%;
@@ -106,8 +156,8 @@
             padding: 11px;
             border: none;
             border-radius: 10px;
-            background-color: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #ffffff);
+            background: linear-gradient(135deg, #d92638 0%, #b01c2b 100%);
+            color: #ffffff;
             font-weight: 600;
             font-size: 14px;
             cursor: pointer;
@@ -157,7 +207,7 @@
         .file-label {
             display: block;
             padding: 11px;
-            border: 1px dashed var(--tg-theme-button-color, #2481cc);
+            border: 1px dashed #d92638;
             border-radius: 10px;
             text-align: center;
             font-size: 13px;
@@ -175,14 +225,24 @@
 </head>
 <body>
 
+    <canvas id="snow-canvas"></canvas>
+
     <div id="shop-screen" class="screen active">
         <div class="header">
-            <h2>👟 Каталог обуви</h2>
+            <h2>🎄 Каталог обуви</h2>
             <button id="admin-btn" class="admin-toggle" style="display:none;" onclick="switchScreen('admin-screen')">⚙️ Админ</button>
         </div>
 
+        <div class="ny-banner">
+            <div class="ny-banner-text">
+                <h3>✨ Новогодний дроп 2027</h3>
+                <p>Выбирай размер и забирай свою пару к праздникам!</p>
+            </div>
+            <div class="ny-banner-icon">🎁</div>
+        </div>
+
         <div class="filters">
-            <button class="filter-btn active" onclick="filterCategory('all', this)">Все модели</button>
+            <button class="filter-btn active" onclick="filterCategory('all', this)">❄️ Все модели</button>
             <button class="filter-btn" onclick="filterCategory('sneakers', this)">Кроссовки</button>
             <button class="filter-btn" onclick="filterCategory('classic', this)">Кеды / Классика</button>
         </div>
@@ -192,7 +252,7 @@
 
     <div id="checkout-screen" class="screen">
         <div class="header">
-            <h2>🛒 Ваш заказ</h2>
+            <h2>🎁 Ваш новогодний заказ</h2>
         </div>
         <div id="cart-list"></div>
         <p style="font-size: 17px; font-weight: 700;">Итого: <span id="total-sum">0</span> ₽</p>
@@ -205,7 +265,7 @@
         </select>
         <input type="text" id="client-address" placeholder="Адрес (если нужна доставка)">
 
-        <button class="btn" id="submit-btn" onclick="submitOrder()">Подтвердить заказ</button>
+        <button class="btn" id="submit-btn" onclick="submitOrder()">🎄 Подтвердить заказ</button>
         <button class="btn btn-secondary" onclick="switchScreen('shop-screen')">← Вернуться в каталог</button>
     </div>
 
@@ -245,6 +305,43 @@
     </div>
 
     <script>
+        // Анимация легкого снега
+        (function initSnow() {
+            const canvas = document.getElementById("snow-canvas");
+            const ctx = canvas.getContext("2d");
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+            window.addEventListener("resize", function() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+            const flakes = Array.from({ length: 35 }, function() {
+                return {
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.5 + 1,
+                    d: Math.random() * 0.8 + 0.3
+                };
+            });
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = "rgba(180, 215, 255, 0.65)";
+                ctx.beginPath();
+                flakes.forEach(function(f) {
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                });
+                ctx.fill();
+                flakes.forEach(function(f) {
+                    f.y += f.d;
+                    f.x += Math.sin(f.y * 0.02) * 0.4;
+                    if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
         const BOT_TOKEN = "9068753341:AAEeLwUbvueAwK_5iKmIJxzQq5PC4MVuKyY";
         const ADMIN_ID = "8978328071";
 
@@ -337,6 +434,7 @@
                 const sizeOptions = p.sizes.map(function(s) { return '<option value="' + s + '">Размер: ' + s + '</option>'; }).join("");
                 container.innerHTML +=
                     '<div class="card">' +
+                        '<span class="ny-badge">❄️ ХИТ</span>' +
                         '<div>' +
                             '<img src="' + p.img + '" alt="' + p.name + '">' +
                             '<div class="title">' + p.name + '</div>' +
@@ -346,7 +444,7 @@
                         '<div>' +
                             '<select id="size-' + p.id + '" ' + (outOfStock ? "disabled" : "") + '>' + sizeOptions + '</select>' +
                             '<button class="btn" onclick="addToCart(' + p.id + ')" ' + (outOfStock ? "disabled" : "") + '>' +
-                                (outOfStock ? "Распродано" : "В корзину") +
+                                (outOfStock ? "Распродано" : "🎁 В корзину") +
                             '</button>' +
                         '</div>' +
                     '</div>';
@@ -388,7 +486,7 @@
             if (cart.length > 0 && document.getElementById("shop-screen").classList.contains("active")) {
                 bar.style.display = "block";
                 const sum = cart.reduce(function(acc, i) { return acc + i.price; }, 0);
-                btn.innerText = "Корзина (" + cart.length + " шт. • " + sum.toLocaleString() + " ₽)";
+                btn.innerText = "🎁 Корзина (" + cart.length + " шт. • " + sum.toLocaleString() + " ₽)";
             } else {
                 bar.style.display = "none";
             }
@@ -519,7 +617,7 @@
                 return (idx + 1) + ". " + i.name + " (размер " + i.size + ") — " + i.price + " ₽";
             }).join("\n");
 
-            const text = "🔥 НОВЫЙ ЗАКАЗ ИЗ MINI APP!\n\n" +
+            const text = "🎄 НОВЫЙ НОВОГОДНИЙ ЗАКАЗ!\n\n" +
                          "👤 Имя: " + name + " (" + username + ")\n" +
                          "📞 Телефон: " + phone + "\n" +
                          "🚚 Получение: " + delivery + "\n" +
@@ -543,7 +641,7 @@
                     });
                     saveProducts();
 
-                    alert("✅ Заказ отправлен! Продавец скоро свяжется с вами.");
+                    alert("🎄 Заказ отправлен! Продавец скоро свяжется с вами.");
                     cart = [];
                     switchScreen("shop-screen");
                 } else {
@@ -553,7 +651,7 @@
                 alert("Ошибка сети. Попробуйте ещё раз.");
             } finally {
                 btn.disabled = false;
-                btn.innerText = "Подтвердить заказ";
+                btn.innerText = "🎄 Подтвердить заказ";
             }
         }
 
