@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Store App</title>
+    <title>New Year Sneaker Boutique</title>
     <script>
         document.write('<script src="https://telegram.org' + '/js/telegram-web-app.js"><\/script>');
     </script>
@@ -12,61 +12,122 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
             margin: 0;
-            padding: 14px 14px 85px;
-            background-color: var(--tg-theme-bg-color, #ffffff);
-            color: var(--tg-theme-text-color, #111111);
+            padding: 26px 14px 90px;
+            background: radial-gradient(circle at top, #1b243b 0%, #0b0f19 65%, #070a12 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
+        /* Снег на фоне */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        /* Новогодняя гирлянда сверху */
+        .garland {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            z-index: 500;
+            pointer-events: none;
+            border-top: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        .bulb {
+            width: 8px;
+            height: 12px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            animation: glow 1.6s infinite alternate;
+        }
+        .bulb:nth-child(4n+1) { background: #ff3b30; box-shadow: 0 2px 10px #ff3b30; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #ffd60a; box-shadow: 0 2px 10px #ffd60a; animation-delay: 0.4s; }
+        .bulb:nth-child(4n+3) { background: #30d158; box-shadow: 0 2px 10px #30d158; animation-delay: 0.8s; }
+        .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 1.2s; }
+        @keyframes glow {
+            0% { opacity: 0.35; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
         .header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
         }
-        .header h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+        .header h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ffffff 0%, #fde68a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
         .admin-toggle {
-            background: #111111;
-            color: #ffffff;
-            border: none;
+            background: rgba(251, 191, 36, 0.15);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.4);
             padding: 7px 12px;
             border-radius: 10px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
         }
-        .search-box {
-            position: relative;
-            margin-bottom: 12px;
-        }
+        .search-box { margin-bottom: 12px; }
         .search-box input {
             width: 100%;
             padding: 11px 14px;
             border-radius: 12px;
-            border: 1px solid rgba(128,128,128,0.2);
-            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
-            color: var(--tg-theme-text-color, #111);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
             font-size: 14px;
             margin: 0;
+            outline: none;
         }
-        .promo-banner {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        .search-box input::placeholder { color: #94a3b8; }
+
+        /* Новогодний люксовый баннер */
+        .ny-banner {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 45%, #450a0a 100%);
+            border: 1px solid rgba(253, 224, 71, 0.35);
             color: #ffffff;
-            padding: 13px 15px;
-            border-radius: 14px;
+            padding: 14px 15px;
+            border-radius: 16px;
             margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            box-shadow: 0 8px 20px rgba(153, 27, 27, 0.35);
+            position: relative;
+            overflow: hidden;
         }
-        .promo-banner h4 { margin: 0 0 3px; font-size: 14px; font-weight: 700; }
-        .promo-banner p { margin: 0; font-size: 12px; color: #cbd5e1; }
-        .promo-tag {
-            background: #22c55e;
-            color: #052e16;
+        .ny-banner h4 {
+            margin: 0 0 4px;
+            font-size: 15px;
             font-weight: 800;
-            font-size: 12px;
-            padding: 5px 9px;
-            border-radius: 8px;
+            color: #fef08a;
         }
+        .ny-banner p { margin: 0; font-size: 12px; color: #fecaca; }
+        .promo-tag {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+            color: #1e1b08;
+            font-weight: 900;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 9px;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+            white-space: nowrap;
+        }
+
         .filters {
             display: flex;
             gap: 8px;
@@ -77,32 +138,48 @@
         .filter-btn {
             padding: 7px 14px;
             border-radius: 20px;
-            border: 1px solid rgba(128,128,128,0.25);
-            background: transparent;
-            color: var(--tg-theme-text-color, #111);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 600;
             white-space: nowrap;
             cursor: pointer;
         }
         .filter-btn.active {
-            background: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #fff);
-            border-color: transparent;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            color: #ffffff;
+            border-color: rgba(253, 224, 71, 0.5);
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.4);
         }
+
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
         }
         .card {
-            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
-            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
             padding: 10px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
+        }
+        .ny-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border: 1px solid rgba(253, 224, 71, 0.4);
+            color: #fef08a;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 7px;
         }
         .fav-btn {
             position: absolute;
@@ -112,30 +189,30 @@
             height: 30px;
             border-radius: 50%;
             border: none;
-            background: rgba(255,255,255,0.88);
-            font-size: 15px;
+            background: rgba(15, 23, 42, 0.75);
+            font-size: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
         }
         .card img {
             width: 100%;
             height: 140px;
             object-fit: cover;
-            border-radius: 10px;
-            background: #e5e5ea;
+            border-radius: 11px;
+            background: #1e293b;
         }
         .title {
-            font-weight: 600;
+            font-weight: 700;
             font-size: 13.5px;
             margin: 8px 0 3px;
             line-height: 1.25;
+            color: #f8fafc;
         }
         .stock {
             font-size: 11.5px;
-            color: var(--tg-theme-hint-color, #777);
+            color: #94a3b8;
             margin-bottom: 4px;
         }
         .price-row {
@@ -144,15 +221,16 @@
             gap: 6px;
             margin-bottom: 8px;
         }
-        .price { font-weight: 800; font-size: 15px; }
-        .old-price { font-size: 12px; text-decoration: line-through; color: #888; }
+        .price { font-weight: 800; font-size: 15.5px; color: #fde047; }
+        .old-price { font-size: 12px; text-decoration: line-through; color: #64748b; }
+
         select, input {
             width: 100%;
             padding: 10px;
             border-radius: 10px;
-            border: 1px solid rgba(128,128,128,0.25);
-            background: var(--tg-theme-bg-color, #fff);
-            color: var(--tg-theme-text-color, #000);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
             font-size: 13.5px;
             margin-bottom: 8px;
         }
@@ -160,19 +238,19 @@
             width: 100%;
             padding: 11px;
             border: none;
-            border-radius: 10px;
-            background-color: var(--tg-theme-button-color, #2481cc);
-            color: var(--tg-theme-button-text-color, #ffffff);
-            font-weight: 600;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-weight: 700;
             font-size: 13.5px;
             cursor: pointer;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
         }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .btn-secondary {
-            background: transparent;
-            border: 1px solid rgba(128,128,128,0.35);
-            color: var(--tg-theme-text-color, #111);
-            margin-top: 8px;
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #111827;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
         }
         .screen { display: none; }
         .screen.active { display: block; }
@@ -180,45 +258,46 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 11px 12px;
             border-radius: 12px;
             margin-bottom: 8px;
             font-size: 14px;
         }
         .remove-btn {
-            background: #ef4444;
-            color: #fff;
-            border: none;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
             border-radius: 8px;
             padding: 6px 10px;
             font-size: 12px;
             cursor: pointer;
         }
-        .promo-row {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
+        .promo-row { display: flex; gap: 8px; margin-bottom: 10px; }
         .promo-row input { margin-bottom: 0; }
         .promo-row button { width: auto; padding: 0 16px; }
         .info-card {
-            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 14px;
             border-radius: 14px;
             margin-bottom: 12px;
             font-size: 14px;
             line-height: 1.45;
+            color: #e2e8f0;
         }
-        .info-card h4 { margin: 0 0 6px; font-size: 15px; }
+        .info-card h4 { margin: 0 0 6px; font-size: 15px; color: #fde047; }
+
         /* Нижнее меню навигации */
         .tab-bar {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
-            background: var(--tg-theme-bg-color, #ffffff);
-            border-top: 1px solid rgba(128,128,128,0.18);
+            background: rgba(11, 15, 25, 0.94);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(253, 224, 71, 0.2);
             display: flex;
             justify-content: space-around;
             padding: 8px 4px 12px;
@@ -227,7 +306,7 @@
         .tab-item {
             background: none;
             border: none;
-            color: var(--tg-theme-hint-color, #888);
+            color: #94a3b8;
             font-size: 11px;
             font-weight: 600;
             display: flex;
@@ -237,21 +316,22 @@
             cursor: pointer;
             position: relative;
         }
-        .tab-item.active { color: var(--tg-theme-button-color, #2481cc); }
+        .tab-item.active { color: #fde047; }
         .tab-icon { font-size: 19px; }
         .badge {
             position: absolute;
             top: -3px;
             right: -6px;
-            background: #ef4444;
+            background: #dc2626;
             color: #fff;
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 800;
             padding: 1px 5px;
             border-radius: 10px;
         }
         .admin-box {
-            background: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(253, 224, 71, 0.25);
             padding: 14px;
             border-radius: 14px;
             margin-bottom: 16px;
@@ -259,11 +339,12 @@
         .file-label {
             display: block;
             padding: 11px;
-            border: 1px dashed var(--tg-theme-button-color, #2481cc);
+            border: 1px dashed #fde047;
             border-radius: 10px;
             text-align: center;
             font-size: 13px;
             font-weight: 600;
+            color: #fde047;
             margin-bottom: 8px;
             cursor: pointer;
         }
@@ -271,29 +352,38 @@
 </head>
 <body>
 
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Гирлянда -->
+    <div class="garland">
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+        <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    </div>
+
     <!-- ВКЛАДКА 1: ВИТРИНА -->
     <div id="shop-screen" class="screen active">
         <div class="header">
-            <h2>👟 Каталог</h2>
+            <h2>🎄 Winter Drop 2027</h2>
             <button id="admin-btn" class="admin-toggle" style="display:none;" onclick="switchTab('admin-screen')">⚙️ Админ</button>
         </div>
 
         <div class="search-box">
-            <input type="text" id="search-input" placeholder="🔍 Поиск модели (например: Nike, Campus)..." oninput="renderCatalog()">
+            <input type="text" id="search-input" placeholder="🔍 Найти кроссовки (Nike, Adidas, NB)..." oninput="renderCatalog()">
         </div>
 
-        <div class="promo-banner">
+        <div class="ny-banner">
             <div>
-                <h4>Скидка 10% на первый заказ</h4>
-                <p>Используйте промокод в корзине</p>
+                <h4>🎁 Новогодняя скидка -15%</h4>
+                <p>Введи промокод в корзине при заказе</p>
             </div>
-            <div class="promo-tag">SALE10</div>
+            <div class="promo-tag">NEWYEAR</div>
         </div>
 
         <div class="filters">
-            <button class="filter-btn active" onclick="filterCategory('all', this)">Все модели</button>
+            <button class="filter-btn active" onclick="filterCategory('all', this)">❄️ Все пары</button>
             <button class="filter-btn" onclick="filterCategory('sneakers', this)">Кроссовки</button>
-            <button class="filter-btn" onclick="filterCategory('classic', this)">Кеды / Классика</button>
+            <button class="filter-btn" onclick="filterCategory('classic', this)">Кеды</button>
             <button class="filter-btn" onclick="filterCategory('winter', this)">Зимние</button>
         </div>
 
@@ -308,51 +398,51 @@
         <div id="fav-grid" class="grid"></div>
     </div>
 
-    <!-- ВКЛАДКА 3: КОРЗИНА И ОФОРМЛЕНИЕ -->
+    <!-- ВКЛАДКА 3: КОРЗИНА -->
     <div id="checkout-screen" class="screen">
         <div class="header">
-            <h2>🛒 Корзина</h2>
+            <h2>🎁 Новогодняя корзина</h2>
         </div>
         <div id="cart-list"></div>
 
         <div id="checkout-form" style="display:none;">
             <div class="promo-row">
-                <input type="text" id="promo-input" placeholder="Промокод (SALE10)">
-                <button class="btn" onclick="applyPromo()">ОК</button>
+                <input type="text" id="promo-input" placeholder="Промокод (NEWYEAR)">
+                <button class="btn btn-gold" onclick="applyPromo()">ОК</button>
             </div>
-            <p id="promo-status" style="font-size:12px; color:#16a34a; margin:0 0 8px;"></p>
+            <p id="promo-status" style="font-size:12px; color:#4ade80; margin:0 0 8px;"></p>
 
-            <p style="font-size: 18px; font-weight: 800; margin: 10px 0;">Итого: <span id="total-sum">0</span> ₽</p>
+            <p style="font-size: 18px; font-weight: 800; margin: 10px 0; color:#fde047;">Итого: <span id="total-sum">0</span> ₽</p>
 
             <input type="text" id="client-name" placeholder="Ваше имя">
             <input type="tel" id="client-phone" placeholder="Номер телефона (+7...)">
             <select id="delivery-type">
                 <option value="Самовывоз из магазина">Самовывоз из магазина</option>
                 <option value="Доставка курьером по городу">Доставка курьером по городу</option>
-                <option value="Отправка СДЭК / Почтой по РФ">Отправка СДЭК / Почтой по РФ</option>
+                <option value="Отправка СДЭК по России">Отправка СДЭК по России</option>
             </select>
-            <input type="text" id="client-address" placeholder="Адрес или пункт выдачи СДЭК">
+            <input type="text" id="client-address" placeholder="Адрес доставки или ПВЗ СДЭК">
 
-            <button class="btn" id="submit-btn" onclick="submitOrder()">Оформить заказ</button>
+            <button class="btn" id="submit-btn" onclick="submitOrder()">🎄 Оформить заказ</button>
         </div>
     </div>
 
-    <!-- ВКЛАДКА 4: О МАГАЗИНЕ -->
+    <!-- ВКЛАДКА 4: ИНФО -->
     <div id="info-screen" class="screen">
         <div class="header">
-            <h2>ℹ️ О магазине</h2>
+            <h2>✨ О магазине</h2>
         </div>
         <div class="info-card">
-            <h4>📍 Адрес и режим работы</h4>
-            <p>Ежедневно с 10:00 до 21:00.<br>Возможна примерка перед оплатой при самовывозе и курьерской доставке.</p>
+            <h4>🎄 График работы в праздники</h4>
+            <p>Работаем ежедневно с 10:00 до 21:00 без выходных.<br>Бесплатная примерка перед покупкой при самовывозе и доставке курьером.</p>
         </div>
         <div class="info-card">
-            <h4>🚚 Доставка и оплата</h4>
-            <p>• Самовывоз из магазина — бесплатно.<br>• Доставка курьером в день заказа.<br>• Отправка по всей России через СДЭК.</p>
+            <h4>🚚 Доставка по городу и РФ</h4>
+            <p>• Самовывоз — в день заказа.<br>• Курьер по городу — за 1–2 часа.<br>• Быстрая отправка СДЭК в любой город России.</p>
         </div>
         <div class="info-card">
-            <h4>🔄 Гарантия и обмен</h4>
-            <p>Обмен размера или возврат в течение 14 дней при сохранении товарного вида.</p>
+            <h4>🎁 Подарочная упаковка и обмен</h4>
+            <p>Если берёте пару в подарок на Новый год и не угадали с размером — обменяем в течение 14 дней.</p>
         </div>
     </div>
 
@@ -363,7 +453,7 @@
         </div>
 
         <div class="admin-box">
-            <h3 style="margin-top:0;">Добавить новую пару</h3>
+            <h3 style="margin-top:0; color:#fde047;">Добавить новую пару</h3>
             <label class="file-label" for="new-photo-file" id="file-label-text">📷 Загрузить фото с телефона</label>
             <input type="file" id="new-photo-file" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
             <input type="text" id="new-photo-url" placeholder="Или прямая ссылка на фото (https://...)">
@@ -371,7 +461,7 @@
             <input type="text" id="new-name" placeholder="Название (например: Nike Dunk Low)">
             <select id="new-category">
                 <option value="sneakers">Категория: Кроссовки</option>
-                <option value="classic">Категория: Кеды / Классика</option>
+                <option value="classic">Категория: Кеды</option>
                 <option value="winter">Категория: Зимние</option>
             </select>
             <input type="number" id="new-price" placeholder="Цена со скидкой, ₽ (например: 6500)">
@@ -379,17 +469,17 @@
             <input type="text" id="new-sizes" placeholder="Размеры через запятую (40, 41, 42, 43)">
             <input type="number" id="new-qty" placeholder="Количество пар в наличии (например: 5)">
 
-            <button class="btn" onclick="addNewProduct()">+ Добавить в витрину</button>
+            <button class="btn btn-gold" onclick="addNewProduct()">+ Добавить в витрину</button>
         </div>
 
-        <h3>Товары в наличии</h3>
+        <h3 style="color:#fde047;">Товары в наличии</h3>
         <div id="admin-list"></div>
     </div>
 
-    <!-- НИЖНЯЯ ПАНЕЛЬ ВКЛАДОК -->
+    <!-- НИЖНЕЕ МЕНЮ ВКЛАДОК -->
     <div class="tab-bar">
         <button class="tab-item active" id="tab-shop" onclick="switchTab('shop-screen', this)">
-            <span class="tab-icon">👟</span>
+            <span class="tab-icon">🎄</span>
             <span>Витрина</span>
         </button>
         <button class="tab-item" id="tab-fav" onclick="switchTab('fav-screen', this)">
@@ -398,17 +488,54 @@
             <span class="badge" id="fav-badge" style="display:none;">0</span>
         </button>
         <button class="tab-item" id="tab-cart" onclick="switchTab('checkout-screen', this)">
-            <span class="tab-icon">🛒</span>
+            <span class="tab-icon">🎁</span>
             <span>Корзина</span>
             <span class="badge" id="cart-badge" style="display:none;">0</span>
         </button>
         <button class="tab-item" id="tab-info" onclick="switchTab('info-screen', this)">
-            <span class="tab-icon">ℹ️</span>
+            <span class="tab-icon">✨</span>
             <span>Инфо</span>
         </button>
     </div>
 
     <script>
+        // Снег
+        (function initSnow() {
+            const canvas = document.getElementById("snow-canvas");
+            const ctx = canvas.getContext("2d");
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+            window.addEventListener("resize", function() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+            const flakes = Array.from({ length: 40 }, function() {
+                return {
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.4 + 0.8,
+                    d: Math.random() * 0.8 + 0.3
+                };
+            });
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+                ctx.beginPath();
+                flakes.forEach(function(f) {
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                });
+                ctx.fill();
+                flakes.forEach(function(f) {
+                    f.y += f.d;
+                    f.x += Math.sin(f.y * 0.02) * 0.35;
+                    if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
         const BOT_TOKEN = "9068753341:AAEeLwUbvueAwK_5iKmIJxzQq5PC4MVuKyY";
         const ADMIN_ID = "8978328071";
 
@@ -418,7 +545,7 @@
                 category: "sneakers",
                 name: "Nike Air Force 1 Low White",
                 price: 6500,
-                oldPrice: 7900,
+                oldPrice: 8200,
                 sizes: ["40", "41", "42", "43", "44"],
                 qty: 5,
                 img: "https://unsplash.com"
@@ -428,7 +555,7 @@
                 category: "classic",
                 name: "Adidas Campus 00s Core Black",
                 price: 7200,
-                oldPrice: 8500,
+                oldPrice: 8900,
                 sizes: ["39", "40", "41", "42", "43"],
                 qty: 4,
                 img: "https://unsplash.com"
@@ -438,7 +565,7 @@
                 category: "sneakers",
                 name: "New Balance 530 White Silver",
                 price: 7800,
-                oldPrice: 0,
+                oldPrice: 9400,
                 sizes: ["38", "39", "40", "41", "42"],
                 qty: 3,
                 img: "https://unsplash.com"
@@ -448,15 +575,15 @@
                 category: "winter",
                 name: "Nike Dunk Low Retro Panda",
                 price: 6900,
-                oldPrice: 8200,
+                oldPrice: 8500,
                 sizes: ["40", "41", "42", "43"],
                 qty: 6,
                 img: "https://unsplash.com"
             }
         ];
 
-        let products = JSON.parse(localStorage.getItem("shoe_store_v3")) || DEFAULT_PRODUCTS;
-        let favorites = JSON.parse(localStorage.getItem("shoe_favs_v3")) || [];
+        let products = JSON.parse(localStorage.getItem("shoe_ny_v4")) || DEFAULT_PRODUCTS;
+        let favorites = JSON.parse(localStorage.getItem("shoe_favs_v4")) || [];
         let cart = [];
         let currentCategory = "all";
         let discountPercent = 0;
@@ -466,6 +593,7 @@
         if (tg) {
             tg.ready();
             tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor("#0b0f19");
         }
 
         const currentUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id);
@@ -474,8 +602,8 @@
         }
 
         function saveState() {
-            localStorage.setItem("shoe_store_v3", JSON.stringify(products));
-            localStorage.setItem("shoe_favs_v3", JSON.stringify(favorites));
+            localStorage.setItem("shoe_ny_v4", JSON.stringify(products));
+            localStorage.setItem("shoe_favs_v4", JSON.stringify(favorites));
             updateBadges();
         }
 
@@ -515,6 +643,7 @@
             const oldPriceHtml = p.oldPrice && p.oldPrice > p.price ? '<span class="old-price">' + Number(p.oldPrice).toLocaleString() + ' ₽</span>' : '';
 
             return '<div class="card">' +
+                '<span class="ny-badge">❄️ 2027</span>' +
                 '<button class="fav-btn" onclick="toggleFav(' + p.id + ')">' + (isFav ? '❤️' : '🤍') + '</button>' +
                 '<div>' +
                     '<img src="' + p.img + '" alt="' + p.name + '">' +
@@ -525,7 +654,7 @@
                 '<div>' +
                     '<select id="size-' + p.id + '" ' + (outOfStock ? "disabled" : "") + '>' + sizeOptions + '</select>' +
                     '<button class="btn" onclick="addToCart(' + p.id + ')" ' + (outOfStock ? "disabled" : "") + '>' +
-                        (outOfStock ? "Распродано" : "В корзину") +
+                        (outOfStock ? "Распродано" : "🎁 В корзину") +
                     '</button>' +
                 '</div>' +
             '</div>';
@@ -542,7 +671,7 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = "<p style='grid-column: 1/-1; color:#888;'>Ничего не найдено.</p>";
+                container.innerHTML = "<p style='grid-column: 1/-1; color:#94a3b8;'>Ничего не найдено.</p>";
                 return;
             }
             container.innerHTML = filtered.map(buildCardHTML).join("");
@@ -552,7 +681,7 @@
             const container = document.getElementById("fav-grid");
             const favItems = products.filter(function(p) { return favorites.includes(p.id); });
             if (favItems.length === 0) {
-                container.innerHTML = "<p style='grid-column: 1/-1; color:#888;'>Вы ещё не добавили модели в избранное.</p>";
+                container.innerHTML = "<p style='grid-column: 1/-1; color:#94a3b8;'>Вы ещё не добавили модели в избранное.</p>";
                 return;
             }
             container.innerHTML = favItems.map(buildCardHTML).join("");
@@ -602,13 +731,13 @@
         function applyPromo() {
             const code = document.getElementById("promo-input").value.trim().toUpperCase();
             const status = document.getElementById("promo-status");
-            if (code === "SALE10") {
-                discountPercent = 10;
-                status.style.color = "#16a34a";
-                status.innerText = "✅ Промокод SALE10 применён (скидка 10%)";
+            if (code === "NEWYEAR" || code === "SALE10") {
+                discountPercent = code === "NEWYEAR" ? 15 : 10;
+                status.style.color = "#4ade80";
+                status.innerText = "✅ Промокод " + code + " применён (-" + discountPercent + "%)";
             } else {
                 discountPercent = 0;
-                status.style.color = "#ef4444";
+                status.style.color = "#f87171";
                 status.innerText = "❌ Неверный промокод";
             }
             renderCartList();
@@ -624,7 +753,7 @@
             const form = document.getElementById("checkout-form");
 
             if (cart.length === 0) {
-                list.innerHTML = "<p style='color:#888;'>Корзина пуста. Выберите обувь в каталоге.</p>";
+                list.innerHTML = "<p style='color:#94a3b8;'>Корзина пуста. Выберите подарок в каталоге.</p>";
                 form.style.display = "none";
                 return;
             }
@@ -632,7 +761,7 @@
             form.style.display = "block";
             list.innerHTML = cart.map(function(i) {
                 return '<div class="cart-item">' +
-                    '<div><b>' + i.name + '</b><br><small>Размер: ' + i.size + ' • ' + i.price.toLocaleString() + ' ₽</small></div>' +
+                    '<div><b>' + i.name + '</b><br><small style="color:#94a3b8;">Размер: ' + i.size + ' • ' + i.price.toLocaleString() + ' ₽</small></div>' +
                     '<button class="remove-btn" onclick="removeFromCart(' + i.uid + ')">✕</button>' +
                 '</div>';
             }).join("");
@@ -705,7 +834,7 @@
             document.getElementById("file-label-text").innerText = "📷 Загрузить фото с телефона";
             uploadedBase64 = "";
 
-            alert("✅ Товар добавлен!");
+            alert("✅ Новогодний товар добавлен!");
         }
 
         function deleteProduct(id) {
@@ -719,7 +848,7 @@
             const list = document.getElementById("admin-list");
             list.innerHTML = products.map(function(p) {
                 return '<div class="cart-item">' +
-                    '<div><b>' + p.name + '</b><br><small>' + p.price + ' ₽ • Размеры: ' + p.sizes.join(", ") + ' • Остаток: ' + p.qty + ' шт.</small></div>' +
+                    '<div><b>' + p.name + '</b><br><small style="color:#94a3b8;">' + p.price + ' ₽ • Размеры: ' + p.sizes.join(", ") + ' • Остаток: ' + p.qty + ' шт.</small></div>' +
                     '<button class="remove-btn" onclick="deleteProduct(' + p.id + ')">Удалить</button>' +
                 '</div>';
             }).join("");
@@ -748,12 +877,12 @@
                 return (idx + 1) + ". " + i.name + " (размер " + i.size + ") — " + i.price + " ₽";
             }).join("\n");
 
-            const text = "🔥 НОВЫЙ ЗАКАЗ ИЗ WEB APP!\n\n" +
+            const text = "🎄 НОВЫЙ НОВОГОДНИЙ ЗАКАЗ!\n\n" +
                          "👤 Клиент: " + name + " (" + username + ")\n" +
                          "📞 Телефон: " + phone + "\n" +
                          "🚚 Доставка: " + delivery + "\n" +
                          (address ? "📍 Адрес: " + address + "\n" : "") +
-                         (discountPercent > 0 ? "🏷 Промокод: SALE10 (-" + discountPercent + "%)\n" : "") +
+                         (discountPercent > 0 ? "🎁 Промокод: -" + discountPercent + "%\n" : "") +
                          "\n👟 Состав заказа:\n" + itemsText + "\n\n" +
                          "💰 ИТОГО К ОПЛАТЕ: " + total.toLocaleString() + " ₽";
 
@@ -775,7 +904,7 @@
                     discountPercent = 0;
                     saveState();
 
-                    alert("✅ Заказ успешно оформлен! Менеджер скоро свяжется с вами.");
+                    alert("🎄 Заказ оформлен! С наступающим Новым годом!");
                     switchTab("shop-screen", document.getElementById("tab-shop"));
                 } else {
                     alert("Ошибка отправки. Зайдите в бота и нажмите /start.");
@@ -784,7 +913,7 @@
                 alert("Ошибка сети. Попробуйте ещё раз.");
             } finally {
                 btn.disabled = false;
-                btn.innerText = "Оформить заказ";
+                btn.innerText = "🎄 Оформить заказ";
             }
         }
 
