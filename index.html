@@ -386,6 +386,7 @@
             <h4>🎁 Подарочная упаковка и обмен</h4>
             <p>Если берёте пару в подарок на Новый год и не угадали с размером — обменяем в течение 14 дней.</p>
         </div>
+        <p id="debug-id" style="font-size:11px; color:#475569; text-align:center;"></p>
     </div>
 
     <div id="admin-screen" class="screen">
@@ -439,7 +440,6 @@
     </div>
 
     <script>
-        // Снег на фоне + интерактивные снежки по нажатию на экран
         (function initSnowAndSnowballs() {
             const canvas = document.getElementById("snow-canvas");
             const ctx = canvas.getContext("2d");
@@ -458,19 +458,12 @@
             let splashes = [];
 
             function spawnSnowball(x, y) {
-                snowballs.push({
-                    x: x,
-                    y: y,
-                    r: 16,
-                    alpha: 1,
-                    scale: 0.4
-                });
+                snowballs.push({ x: x, y: y, r: 16, alpha: 1, scale: 0.4 });
                 for (let i = 0; i < 14; i++) {
                     const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4 - 0.2);
                     const speed = Math.random() * 4.5 + 1.5;
                     splashes.push({
-                        x: x,
-                        y: y,
+                        x: x, y: y,
                         vx: Math.cos(angle) * speed,
                         vy: Math.sin(angle) * speed - 1,
                         r: Math.random() * 3.5 + 1.5,
@@ -489,7 +482,6 @@
             function draw() {
                 ctx.clearRect(0, 0, w, h);
 
-                // Падающий снег
                 ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
                 ctx.beginPath();
                 flakes.forEach(function(f) {
@@ -503,15 +495,11 @@
                     if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
                 });
 
-                // Удар снежка в точке нажатия
                 for (let i = snowballs.length - 1; i >= 0; i--) {
                     const sb = snowballs[i];
                     sb.scale += (1 - sb.scale) * 0.25;
                     sb.alpha -= 0.045;
-                    if (sb.alpha <= 0) {
-                        snowballs.splice(i, 1);
-                        continue;
-                    }
+                    if (sb.alpha <= 0) { snowballs.splice(i, 1); continue; }
                     ctx.save();
                     ctx.globalAlpha = sb.alpha;
                     const grad = ctx.createRadialGradient(sb.x - 3, sb.y - 3, 2, sb.x, sb.y, sb.r * sb.scale);
@@ -525,17 +513,13 @@
                     ctx.restore();
                 }
 
-                // Брызги снежинок от снежка
                 for (let i = splashes.length - 1; i >= 0; i--) {
                     const sp = splashes[i];
                     sp.x += sp.vx;
                     sp.y += sp.vy;
                     sp.vy += 0.15;
                     sp.alpha -= 0.032;
-                    if (sp.alpha <= 0) {
-                        splashes.splice(i, 1);
-                        continue;
-                    }
+                    if (sp.alpha <= 0) { splashes.splice(i, 1); continue; }
                     ctx.save();
                     ctx.globalAlpha = sp.alpha;
                     ctx.fillStyle = "#ffffff";
@@ -552,8 +536,9 @@
 
         const SUPABASE_URL = "https://xodxafwmtopvpblawsrm" + ".supabase.co";
         const SUPABASE_KEY = "sb_publishable_vEv2utLG8nTrlj3YBxb3hw_5YMIlcwj";
-        const BOT_TOKEN = "9068753341:AAEeLwUbvueAwK_5iKmIJxzQq5PC4MVuKyY";
-        const ADMIN_ID = "8978328071";
+        const BOT_TOKEN = "9198734101:AAG_sIbGtw0LQUGkop4mJF_CsGZn7-9gZSs";
+        const ORDER_CHAT_ID = "1535985029";
+        const ADMIN_IDS = ["1535985029", "8978328071"];
 
         const DEMO_PRODUCTS = [
             {
@@ -596,7 +581,10 @@
         }
 
         const currentUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id);
-        if (currentUserId === ADMIN_ID) {
+        if (currentUserId) {
+            document.getElementById("debug-id").innerText = "ID: " + currentUserId;
+        }
+        if (ADMIN_IDS.includes(currentUserId)) {
             document.getElementById("admin-btn").style.display = "block";
         }
 
@@ -935,7 +923,7 @@
                 const res = await fetch(apiUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ chat_id: ADMIN_ID, text: text })
+                    body: JSON.stringify({ chat_id: ORDER_CHAT_ID, text: text })
                 });
 
                 if (res.ok) {
