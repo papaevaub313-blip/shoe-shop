@@ -105,15 +105,7 @@
         }
         .ny-banner h4 { margin: 0 0 4px; font-size: 15px; font-weight: 800; color: #fef08a; }
         .ny-banner p { margin: 0; font-size: 12px; color: #fecaca; }
-        .promo-tag {
-            background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
-            color: #1e1b08;
-            font-weight: 900;
-            font-size: 12px;
-            padding: 6px 10px;
-            border-radius: 9px;
-            white-space: nowrap;
-        }
+        .ny-banner-icon { font-size: 28px; margin-left: 10px; }
         .filters {
             display: flex;
             gap: 8px;
@@ -240,9 +232,6 @@
             font-size: 12px;
             cursor: pointer;
         }
-        .promo-row { display: flex; gap: 8px; margin-bottom: 10px; }
-        .promo-row input { margin-bottom: 0; }
-        .promo-row button { width: auto; padding: 0 16px; }
         .info-card {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -336,10 +325,10 @@
 
         <div class="ny-banner">
             <div>
-                <h4>🎁 Новогодняя скидка -15%</h4>
-                <p>Введи промокод в корзине при заказе</p>
+                <h4>🎄 Новогодняя коллекция 2027</h4>
+                <p>Выбирай размер и забирай свою пару к праздникам</p>
             </div>
-            <div class="promo-tag">NEWYEAR</div>
+            <div class="ny-banner-icon">🎁</div>
         </div>
 
         <div class="filters">
@@ -366,13 +355,7 @@
         <div id="cart-list"></div>
 
         <div id="checkout-form" style="display:none;">
-            <div class="promo-row">
-                <input type="text" id="promo-input" placeholder="Промокод (NEWYEAR)">
-                <button class="btn btn-gold" onclick="applyPromo()">ОК</button>
-            </div>
-            <p id="promo-status" style="font-size:12px; color:#4ade80; margin:0 0 8px;"></p>
-
-            <p style="font-size: 18px; font-weight: 800; margin: 10px 0; color:#fde047;">Итого: <span id="total-sum">0</span> ₽</p>
+            <p style="font-size: 18px; font-weight: 800; margin: 12px 0; color:#fde047;">Итого: <span id="total-sum">0</span> ₽</p>
 
             <input type="text" id="client-name" placeholder="Ваше имя">
             <input type="tel" id="client-phone" placeholder="Номер телефона (+7...)">
@@ -422,7 +405,7 @@
                 <option value="classic">Категория: Кеды</option>
                 <option value="winter">Категория: Зимние</option>
             </select>
-            <input type="number" id="new-price" placeholder="Цена со скидкой, ₽ (например: 6500)">
+            <input type="number" id="new-price" placeholder="Цена, ₽ (например: 6500)">
             <input type="number" id="new-old-price" placeholder="Старая цена без скидки, ₽ (необязательно)">
             <input type="text" id="new-sizes" placeholder="Размеры через запятую (40, 41, 42, 43)">
             <input type="number" id="new-qty" placeholder="Количество пар в наличии (например: 5)">
@@ -456,7 +439,8 @@
     </div>
 
     <script>
-        (function initSnow() {
+        // Снег на фоне + интерактивные снежки по нажатию на экран
+        (function initSnowAndSnowballs() {
             const canvas = document.getElementById("snow-canvas");
             const ctx = canvas.getContext("2d");
             let w = canvas.width = window.innerWidth;
@@ -465,20 +449,102 @@
                 w = canvas.width = window.innerWidth;
                 h = canvas.height = window.innerHeight;
             });
+
             const flakes = Array.from({ length: 40 }, function() {
                 return { x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.4 + 0.8, d: Math.random() * 0.8 + 0.3 };
             });
+
+            let snowballs = [];
+            let splashes = [];
+
+            function spawnSnowball(x, y) {
+                snowballs.push({
+                    x: x,
+                    y: y,
+                    r: 16,
+                    alpha: 1,
+                    scale: 0.4
+                });
+                for (let i = 0; i < 14; i++) {
+                    const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.4 - 0.2);
+                    const speed = Math.random() * 4.5 + 1.5;
+                    splashes.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 1,
+                        r: Math.random() * 3.5 + 1.5,
+                        alpha: 1
+                    });
+                }
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                    window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
+                }
+            }
+
+            document.addEventListener("pointerdown", function(e) {
+                spawnSnowball(e.clientX, e.clientY);
+            });
+
             function draw() {
                 ctx.clearRect(0, 0, w, h);
+
+                // Падающий снег
                 ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
                 ctx.beginPath();
-                flakes.forEach(function(f) { ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); });
+                flakes.forEach(function(f) {
+                    ctx.moveTo(f.x, f.y);
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                });
                 ctx.fill();
                 flakes.forEach(function(f) {
                     f.y += f.d;
                     f.x += Math.sin(f.y * 0.02) * 0.35;
                     if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
                 });
+
+                // Удар снежка в точке нажатия
+                for (let i = snowballs.length - 1; i >= 0; i--) {
+                    const sb = snowballs[i];
+                    sb.scale += (1 - sb.scale) * 0.25;
+                    sb.alpha -= 0.045;
+                    if (sb.alpha <= 0) {
+                        snowballs.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = sb.alpha;
+                    const grad = ctx.createRadialGradient(sb.x - 3, sb.y - 3, 2, sb.x, sb.y, sb.r * sb.scale);
+                    grad.addColorStop(0, "#ffffff");
+                    grad.addColorStop(0.7, "#e0f2fe");
+                    grad.addColorStop(1, "rgba(186, 230, 253, 0)");
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(sb.x, sb.y, sb.r * sb.scale, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Брызги снежинок от снежка
+                for (let i = splashes.length - 1; i >= 0; i--) {
+                    const sp = splashes[i];
+                    sp.x += sp.vx;
+                    sp.y += sp.vy;
+                    sp.vy += 0.15;
+                    sp.alpha -= 0.032;
+                    if (sp.alpha <= 0) {
+                        splashes.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = sp.alpha;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
                 requestAnimationFrame(draw);
             }
             draw();
@@ -520,7 +586,6 @@
         let favorites = JSON.parse(localStorage.getItem("shoe_favs_cloud")) || [];
         let cart = [];
         let currentCategory = "all";
-        let discountPercent = 0;
         let selectedBlob = null;
 
         const tg = window.Telegram && window.Telegram.WebApp;
@@ -651,7 +716,6 @@
             updateBadges();
             renderCatalog();
             if (document.getElementById("fav-screen").classList.contains("active")) renderFavorites();
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
         }
 
         function filterCategory(cat, btn) {
@@ -683,24 +747,8 @@
             renderCartList();
         }
 
-        function applyPromo() {
-            const code = document.getElementById("promo-input").value.trim().toUpperCase();
-            const status = document.getElementById("promo-status");
-            if (code === "NEWYEAR" || code === "SALE10") {
-                discountPercent = code === "NEWYEAR" ? 15 : 10;
-                status.style.color = "#4ade80";
-                status.innerText = "✅ Промокод " + code + " применён (-" + discountPercent + "%)";
-            } else {
-                discountPercent = 0;
-                status.style.color = "#f87171";
-                status.innerText = "❌ Неверный промокод";
-            }
-            renderCartList();
-        }
-
         function calcTotal() {
-            const raw = cart.reduce(function(acc, i) { return acc + i.price; }, 0);
-            return discountPercent > 0 ? Math.round(raw * (1 - discountPercent / 100)) : raw;
+            return cart.reduce(function(acc, i) { return acc + i.price; }, 0);
         }
 
         function renderCartList() {
@@ -878,7 +926,6 @@
                          "📞 Телефон: " + phone + "\n" +
                          "🚚 Доставка: " + delivery + "\n" +
                          (address ? "📍 Адрес: " + address + "\n" : "") +
-                         (discountPercent > 0 ? "🎁 Промокод: -" + discountPercent + "%\n" : "") +
                          "\n👟 Состав заказа:\n" + itemsText + "\n\n" +
                          "💰 ИТОГО К ОПЛАТЕ: " + total.toLocaleString() + " ₽";
 
@@ -907,7 +954,6 @@
                     }
 
                     cart = [];
-                    discountPercent = 0;
                     updateBadges();
                     await loadProductsFromCloud();
 
