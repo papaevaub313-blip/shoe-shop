@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Showroom | Бельё и домашняя одежда</title>
+    <script>
+        document.write('<script src="https://telegram.org' + '/js/telegram-web-app.js"><\/script>');
+    </script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 16px 14px 90px;
+            background: linear-gradient(180deg, #1a1518 0%, #110e10 100%);
+            color: #fdf8f9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ffffff 0%, #f4c2c2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-toggle {
+            background: rgba(244, 194, 194, 0.15);
+            color: #f4c2c2;
+            border: 1px solid rgba(244, 194, 194, 0.4);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .search-box { margin-bottom: 12px; }
+        .search-box input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 14px;
+            margin: 0;
+            outline: none;
+        }
+        .search-box input::placeholder { color: #a19498; }
+        .promo-banner {
+            background: linear-gradient(135deg, #4a2530 0%, #2d161d 100%);
+            border: 1px solid rgba(244, 194, 194, 0.25);
+            color: #ffffff;
+            padding: 14px 15px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .promo-banner h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #f8d7da; }
+        .promo-banner p { margin: 0; font-size: 12px; color: #d6b8be; }
+        .promo-icon { font-size: 26px; margin-left: 10px; }
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 8px;
+        }
+        .filter-btn {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: #e5d8dc;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #d48c9c 0%, #b86b7c 100%);
+            color: #1a1013;
+            font-weight: 700;
+            border-color: transparent;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .fav-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(26, 21, 24, 0.75);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .card img {
+            width: 100%;
+            height: 155px;
+            object-fit: cover;
+            border-radius: 11px;
+            background: #261e22;
+        }
+        .title { font-weight: 600; font-size: 13.5px; margin: 8px 0 3px; line-height: 1.25; color: #fdf8f9; }
+        .stock { font-size: 11.5px; color: #a19498; margin-bottom: 4px; }
+        .price-row { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; }
+        .price { font-weight: 800; font-size: 15.5px; color: #f4c2c2; }
+        .old-price { font-size: 12px; text-decoration: line-through; color: #786b6f; }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(26, 21, 24, 0.9);
+            color: #ffffff;
+            font-size: 13.5px;
+            margin-bottom: 8px;
+        }
+        .btn {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #d48c9c 0%, #b86b7c 100%);
+            color: #1a1013;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 11px 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .remove-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .sbp-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            border: 1px solid rgba(244, 194, 194, 0.35);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 10px 0 12px;
+        }
+        .sbp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #f4c2c2;
+            font-size: 14px;
+        }
+        .sbp-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            padding: 9px 11px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 13.5px;
+        }
+        .copy-btn {
+            background: rgba(244, 194, 194, 0.2);
+            color: #f4c2c2;
+            border: 1px solid rgba(244, 194, 194, 0.4);
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .receipt-label {
+            display: block;
+            padding: 12px;
+            border: 1.5px dashed #f4c2c2;
+            border-radius: 11px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #f4c2c2;
+            background: rgba(244, 194, 194, 0.06);
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .receipt-label.uploaded {
+            border-color: #4ade80;
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.08);
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            line-height: 1.45;
+            color: #e5d8dc;
+        }
+        .info-card h4 { margin: 0 0 6px; font-size: 15px; color: #f4c2c2; }
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(17, 14, 16, 0.95);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(244, 194, 194, 0.15);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px 12px;
+            z-index: 200;
+        }
+        .tab-item {
+            background: none;
+            border: none;
+            color: #a19498;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+        .tab-item.active { color: #f4c2c2; }
+        .tab-icon { font-size: 19px; }
+        .badge {
+            position: absolute;
+            top: -3px;
+            right: -6px;
+            background: #d48c9c;
+            color: #1a1013;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 10px;
+        }
+        .admin-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(244, 194, 194, 0.25);
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+        .file-label {
+            display: block;
+            padding: 11px;
+            border: 1px dashed #f4c2c2;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #f4c2c2;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="shop-screen" class="screen active">
+        <div class="header">
+            <h2>✨ Lingerie & Home</h2>
+            <button id="admin-btn" class="admin-toggle" style="display:none;" onclick="switchTab('admin-screen')">⚙️ Админ</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="🔍 Поиск модели (комплект, пижама, топ)..." oninput="renderCatalog()">
+        </div>
+
+        <div class="promo-banner">
+            <div>
+                <h4>Новая коллекция белья</h4>
+                <p>Деликатная упаковка и помощь в подборе размера</p>
+            </div>
+            <div class="promo-icon">🤍</div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterCategory('all', this)">Все модели</button>
+            <button class="filter-btn" onclick="filterCategory('basic', this)">Базовое бельё</button>
+            <button class="filter-btn" onclick="filterCategory('home', this)">Домашняя одежда</button>
+            <button class="filter-btn" onclick="filterCategory('swim', this)">Купальники</button>
+        </div>
+
+        <div id="catalog" class="grid"><p style="color:#a19498;">Загрузка каталога...</p></div>
+    </div>
+
+    <div id="fav-screen" class="screen">
+        <div class="header">
+            <h2>❤️ Избранное</h2>
+        </div>
+        <div id="fav-grid" class="grid"></div>
+    </div>
+
+    <div id="checkout-screen" class="screen">
+        <div class="header">
+            <h2>🛍️ Оформление заказа</h2>
+        </div>
+        <div id="cart-list"></div>
+
+        <div id="checkout-form" style="display:none;">
+            <p style="font-size: 18px; font-weight: 800; margin: 12px 0; color:#f4c2c2;">К оплате: <span id="total-sum">0</span> ₽</p>
+
+            <input type="text" id="client-name" placeholder="Ваше имя">
+            <input type="tel" id="client-phone" placeholder="Ваш номер телефона (+7...)">
+            <select id="delivery-type">
+                <option value="Самовывоз из шоурума">Самовывоз из шоурума</option>
+                <option value="Доставка курьером по городу">Доставка курьером по городу</option>
+                <option value="Отправка СДЭК (непрозрачная упаковка)">Отправка СДЭК (непрозрачная упаковка)</option>
+            </select>
+            <input type="text" id="client-address" placeholder="Адрес доставки или ПВЗ СДЭК">
+
+            <label style="font-size: 12.5px; color: #a19498; display:block; margin-bottom:5px;">Способ оплаты:</label>
+            <select id="payment-method" onchange="toggleSbpBlock()">
+                <option value="sbp">💳 Онлайн-перевод по СБП (быстро)</option>
+                <option value="cash">💵 Оплата при получении</option>
+            </select>
+
+            <div id="sbp-block" class="sbp-card">
+                <div class="sbp-header">
+                    <span>⚡ Перевод по СБП</span>
+                    <span id="sbp-amount-badge">0 ₽</span>
+                </div>
+                <div class="sbp-row">
+                    <div>
+                        <small style="color:#a19498; display:block;">Номер телефона:</small>
+                        <b id="display-sbp-phone">+7 (999) 000-00-00</b>
+                    </div>
+                    <button type="button" class="copy-btn" onclick="copySbpPhone()">📋 Скопировать</button>
+                </div>
+                <div class="sbp-row" style="margin-bottom:0;">
+                    <div>
+                        <small style="color:#a19498; display:block;">Банк и получатель:</small>
+                        <b id="display-sbp-bank">Т-Банк • Получатель</b>
+                    </div>
+                </div>
+
+                <label class="receipt-label" for="receipt-file" id="receipt-label-text">
+                    📎 Прикрепить скриншот чека об оплате
+                </label>
+                <input type="file" id="receipt-file" accept="image/*" style="display:none;" onchange="handleReceiptSelect(event)">
+            </div>
+
+            <button class="btn" id="submit-btn" onclick="submitOrder()">Подтвердить заказ</button>
+        </div>
+    </div>
+
+    <div id="info-screen" class="screen">
+        <div class="header">
+            <h2>ℹ️ О шоуруме</h2>
+        </div>
+        <div class="info-card">
+            <h4>📦 Конфиденциальная доставка</h4>
+            <p>Все заказы отправляются в плотной непрозрачной упаковке без указания содержимого на посылке.</p>
+        </div>
+        <div class="info-card">
+            <h4>📏 Помощь с размером</h4>
+            <p>После оформления заказа менеджер свяжется с вами, чтобы при необходимости уточнить мерки перед отправкой.</p>
+        </div>
+        <div class="info-card">
+            <h4>🚚 Доставка и оплата</h4>
+            <p>• Самовывоз из шоурума ежедневно с 10:00 до 21:00.<br>• Курьерская доставка в день заказа.<br>• Быстрая отправка СДЭК по всей России.</p>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="screen">
+        <div class="header">
+            <h2>⚙️ Управление</h2>
+        </div>
+
+        <div class="admin-box">
+            <h3 style="margin-top:0; color:#f4c2c2;">💳 Реквизиты для приёма СБП</h3>
+            <input type="text" id="admin-sbp-phone" placeholder="Ваш номер для СБП (+7 999 123-45-67)">
+            <input type="text" id="admin-sbp-bank" placeholder="Банк и имя (например: Сбербанк • Амина И.)">
+            <button class="btn" onclick="saveSbpSettings()">💾 Сохранить реквизиты</button>
+        </div>
+
+        <div class="admin-box">
+            <h3 style="margin-top:0; color:#f4c2c2;">Добавить модель</h3>
+            <label class="file-label" for="new-photo-file" id="file-label-text">📷 Загрузить фото из галереи</label>
+            <input type="file" id="new-photo-file" accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+            <input type="text" id="new-photo-url" placeholder="Или прямая ссылка на фото (https://...)">
+
+            <input type="text" id="new-name" placeholder="Название (например: Бесшовный комплект Beige)">
+            <select id="new-category">
+                <option value="basic">Категория: Базовое бельё</option>
+                <option value="home">Категория: Домашняя одежда</option>
+                <option value="swim">Категория: Купальники</option>
+            </select>
+            <input type="number" id="new-price" placeholder="Цена, ₽ (например: 2900)">
+            <input type="number" id="new-old-price" placeholder="Старая цена, ₽ (необязательно)">
+            <input type="text" id="new-sizes" placeholder="Размеры через запятую (XS, S, M, L или 75B, 80C)">
+            <input type="number" id="new-qty" placeholder="Количество в наличии (например: 5)">
+
+            <button class="btn" id="add-prod-btn" onclick="addNewProduct()">+ Сохранить модель</button>
+        </div>
+
+        <h3 style="color:#f4c2c2;">Модели в наличии</h3>
+        <div id="admin-list"></div>
+    </div>
+
+    <div class="tab-bar">
+        <button class="tab-item active" id="tab-shop" onclick="switchTab('shop-screen', this)">
+            <span class="tab-icon">✨</span>
+            <span>Каталог</span>
+        </button>
+        <button class="tab-item" id="tab-fav" onclick="switchTab('fav-screen', this)">
+            <span class="tab-icon">❤️</span>
+            <span>Избранное</span>
+            <span class="badge" id="fav-badge" style="display:none;">0</span>
+        </button>
+        <button class="tab-item" id="tab-cart" onclick="switchTab('checkout-screen', this)">
+            <span class="tab-icon">🛍️</span>
+            <span>Корзина</span>
+            <span class="badge" id="cart-badge" style="display:none;">0</span>
+        </button>
+        <button class="tab-item" id="tab-info" onclick="switchTab('info-screen', this)">
+            <span class="tab-icon">ℹ️</span>
+            <span>Инфо</span>
+        </button>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://xodxafwmtopvpblawsrm" + ".supabase.co";
+        const SUPABASE_KEY = "sb_publishable_vEv2utLG8nTrlj3YBxb3hw_5YMIlcwj";
+        const BOT_TOKEN = "9172270338:AAEft379k93CR_9JETHwdRtW4RcwQE0RSGU";
+        const ADMIN_ID = "8978328071";
+
+        let products = [];
+        let favorites = JSON.parse(localStorage.getItem("lingerie_favs_v1")) || [];
+        let cart = [];
+        let currentCategory = "all";
+        let selectedBlob = null;
+        let receiptFileBlob = null;
+
+        let sbpConfig = JSON.parse(localStorage.getItem("lingerie_sbp_cfg")) || {
+            phone: "+7 (999) 000-00-00",
+            bank: "Т-Банк / Сбербанк"
+        };
+
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            if (tg.setHeaderColor) tg.setHeaderColor("#1a1518");
+        }
+
+        const currentUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id);
+        if (currentUserId === ADMIN_ID) {
+            document.getElementById("admin-btn").style.display = "block";
+        }
+
+        function updateSbpUI() {
+            document.getElementById("display-sbp-phone").innerText = sbpConfig.phone;
+            document.getElementById("display-sbp-bank").innerText = sbpConfig.bank;
+            document.getElementById("admin-sbp-phone").value = sbpConfig.phone;
+            document.getElementById("admin-sbp-bank").value = sbpConfig.bank;
+        }
+
+        function saveSbpSettings() {
+            const p = document.getElementById("admin-sbp-phone").value.trim();
+            const b = document.getElementById("admin-sbp-bank").value.trim();
+            if (!p || !b) {
+                alert("Заполните номер телефона и название банка!");
+                return;
+            }
+            sbpConfig = { phone: p, bank: b };
+            localStorage.setItem("lingerie_sbp_cfg", JSON.stringify(sbpConfig));
+            updateSbpUI();
+            alert("✅ Реквизиты СБП сохранены!");
+        }
+
+        function copySbpPhone() {
+            const rawPhone = sbpConfig.phone.replace(/[^\d+]/g, "");
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(rawPhone);
+            }
+            alert("📋 Номер скопирован: " + rawPhone);
+        }
+
+        function toggleSbpBlock() {
+            const method = document.getElementById("payment-method").value;
+            document.getElementById("sbp-block").style.display = method === "sbp" ? "block" : "none";
+        }
+
+        function handleReceiptSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const lbl = document.getElementById("receipt-label-text");
+            lbl.innerText = "⏳ Обработка чека...";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const maxW = 900;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(function(blob) {
+                        receiptFileBlob = blob;
+                        lbl.classList.add("uploaded");
+                        lbl.innerText = "✅ Чек прикреплён! Нажмите «Подтвердить заказ»";
+                    }, "image/jpeg", 0.85);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function sbHeaders(extra) {
+            return Object.assign({
+                "apikey": SUPABASE_KEY,
+                "Content-Type": "application/json"
+            }, extra || {});
+        }
+
+        async function loadProductsFromCloud() {
+            try {
+                const res = await fetch(SUPABASE_URL + "/rest/v1/lingerie_products?select=*&order=id.desc", {
+                    headers: sbHeaders()
+                });
+                if (res.ok) {
+                    products = await res.json();
+                }
+            } catch (e) {
+                products = [];
+            }
+            renderCatalog();
+            if (document.getElementById("admin-screen").classList.contains("active")) renderAdminList();
+        }
+
+        function updateBadges() {
+            const favBadge = document.getElementById("fav-badge");
+            const cartBadge = document.getElementById("cart-badge");
+            favBadge.style.display = favorites.length > 0 ? "block" : "none";
+            favBadge.innerText = favorites.length;
+            cartBadge.style.display = cart.length > 0 ? "block" : "none";
+            cartBadge.innerText = cart.length;
+        }
+
+        function switchTab(screenId, tabEl) {
+            document.querySelectorAll(".screen").forEach(function(s) { s.classList.remove("active"); });
+            document.getElementById(screenId).classList.add("active");
+
+            if (tabEl) {
+                document.querySelectorAll(".tab-item").forEach(function(t) { t.classList.remove("active"); });
+                tabEl.classList.add("active");
+            }
+
+            if (screenId === "shop-screen") renderCatalog();
+            if (screenId === "fav-screen") renderFavorites();
+            if (screenId === "checkout-screen") {
+                if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name && !document.getElementById("client-name").value) {
+                    document.getElementById("client-name").value = tg.initDataUnsafe.user.first_name;
+                }
+                renderCartList();
+            }
+            if (screenId === "admin-screen") {
+                updateSbpUI();
+                renderAdminList();
+            }
+        }
+
+        function buildCardHTML(p) {
+            const outOfStock = p.qty <= 0;
+            const isFav = favorites.includes(p.id);
+            const sizesArr = String(p.sizes).split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+            const sizeOptions = sizesArr.map(function(s) { return '<option value="' + s + '">Размер: ' + s + '</option>'; }).join("");
+            const oldPriceHtml = p.old_price && p.old_price > p.price ? '<span class="old-price">' + Number(p.old_price).toLocaleString() + ' ₽</span>' : '';
+
+            return '<div class="card">' +
+                '<button class="fav-btn" onclick="toggleFav(' + p.id + ')">' + (isFav ? '❤️' : '🤍') + '</button>' +
+                '<div>' +
+                    '<img src="' + p.img + '" alt="' + p.name + '">' +
+                    '<div class="title">' + p.name + '</div>' +
+                    '<div class="stock">' + (outOfStock ? "❌ Нет в наличии" : "В наличии: " + p.qty + " шт.") + '</div>' +
+                    '<div class="price-row"><span class="price">' + Number(p.price).toLocaleString() + ' ₽</span>' + oldPriceHtml + '</div>' +
+                '</div>' +
+                '<div>' +
+                    '<select id="size-' + p.id + '" ' + (outOfStock ? "disabled" : "") + '>' + sizeOptions + '</select>' +
+                    '<button class="btn" onclick="addToCart(' + p.id + ')" ' + (outOfStock ? "disabled" : "") + '>' +
+                        (outOfStock ? "Распродано" : "В корзину") +
+                    '</button>' +
+                '</div>' +
+            '</div>';
+        }
+
+        function renderCatalog() {
+            const container = document.getElementById("catalog");
+            const query = document.getElementById("search-input").value.trim().toLowerCase();
+
+            const filtered = products.filter(function(p) {
+                const matchCat = currentCategory === "all" || p.category === currentCategory;
+                const matchSearch = !query || p.name.toLowerCase().includes(query);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = "<p style='grid-column: 1/-1; color:#a19498;'>Каталог пуст. Добавьте модели через кнопку ⚙️ Админ.</p>";
+                return;
+            }
+            container.innerHTML = filtered.map(buildCardHTML).join("");
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById("fav-grid");
+            const favItems = products.filter(function(p) { return favorites.includes(p.id); });
+            if (favItems.length === 0) {
+                container.innerHTML = "<p style='grid-column: 1/-1; color:#a19498;'>В избранном пока пусто.</p>";
+                return;
+            }
+            container.innerHTML = favItems.map(buildCardHTML).join("");
+        }
+
+        function toggleFav(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(function(f) { return f !== id; });
+            } else {
+                favorites.push(id);
+            }
+            localStorage.setItem("lingerie_favs_v1", JSON.stringify(favorites));
+            updateBadges();
+            renderCatalog();
+            if (document.getElementById("fav-screen").classList.contains("active")) renderFavorites();
+        }
+
+        function filterCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            renderCatalog();
+        }
+
+        function addToCart(id) {
+            const item = products.find(function(p) { return p.id === id; });
+            if (!item || item.qty <= 0) return;
+
+            const inCartCount = cart.filter(function(c) { return c.id === id; }).length;
+            if (inCartCount >= item.qty) {
+                alert("Доступно максимум " + item.qty + " шт.");
+                return;
+            }
+
+            const size = document.getElementById("size-" + id).value;
+            cart.push({ uid: Date.now() + Math.random(), id: item.id, name: item.name, price: Number(item.price), size: size });
+            updateBadges();
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+        }
+
+        function removeFromCart(uid) {
+            cart = cart.filter(function(i) { return i.uid !== uid; });
+            updateBadges();
+            renderCartList();
+        }
+
+        function calcTotal() {
+            return cart.reduce(function(acc, i) { return acc + i.price; }, 0);
+        }
+
+        function renderCartList() {
+            const list = document.getElementById("cart-list");
+            const form = document.getElementById("checkout-form");
+
+            if (cart.length === 0) {
+                list.innerHTML = "<p style='color:#a19498;'>Корзина пуста.</p>";
+                form.style.display = "none";
+                return;
+            }
+
+            form.style.display = "block";
+            list.innerHTML = cart.map(function(i) {
+                return '<div class="cart-item">' +
+                    '<div><b>' + i.name + '</b><br><small style="color:#a19498;">Размер: ' + i.size + ' • ' + i.price.toLocaleString() + ' ₽</small></div>' +
+                    '<button class="remove-btn" onclick="removeFromCart(' + i.uid + ')">✕</button>' +
+                '</div>';
+            }).join("");
+
+            const total = calcTotal();
+            document.getElementById("total-sum").innerText = total.toLocaleString();
+            document.getElementById("sbp-amount-badge").innerText = total.toLocaleString() + " ₽";
+            toggleSbpBlock();
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById("file-label-text").innerText = "⏳ Подготовка фото...";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const maxW = 700;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob(function(blob) {
+                        selectedBlob = blob;
+                        document.getElementById("file-label-text").innerText = "✅ Фото готово к загрузке!";
+                    }, "image/jpeg", 0.82);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadPhotoToSupabase(blob) {
+            const fileName = "item_" + Date.now() + "_" + Math.floor(Math.random() * 1000) + ".jpg";
+            const uploadUrl = SUPABASE_URL + "/storage/v1/object/photos/" + fileName;
+            const res = await fetch(uploadUrl, {
+                method: "POST",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "image/jpeg"
+                },
+                body: blob
+            });
+            if (!res.ok) throw new Error("Ошибка загрузки фото");
+            return SUPABASE_URL + "/storage/v1/object/public/photos/" + fileName;
+        }
+
+        async function addNewProduct() {
+            const name = document.getElementById("new-name").value.trim();
+            const category = document.getElementById("new-category").value;
+            const price = Number(document.getElementById("new-price").value);
+            const oldPrice = Number(document.getElementById("new-old-price").value) || 0;
+            const sizesRaw = document.getElementById("new-sizes").value.trim();
+            const qty = Number(document.getElementById("new-qty").value) || 1;
+            const urlInput = document.getElementById("new-photo-url").value.trim();
+
+            if (!name || !price || !sizesRaw) {
+                alert("Укажите название, цену и размеры!");
+                return;
+            }
+
+            const btn = document.getElementById("add-prod-btn");
+            btn.disabled = true;
+            btn.innerText = "⏳ Сохранение...";
+
+            try {
+                let finalImg = (urlInput && urlInput.startsWith("http")) ? urlInput : "https://unsplash.com";
+                if (selectedBlob) {
+                    finalImg = await uploadPhotoToSupabase(selectedBlob);
+                }
+
+                const res = await fetch(SUPABASE_URL + "/rest/v1/lingerie_products", {
+                    method: "POST",
+                    headers: sbHeaders({ "Prefer": "return=representation" }),
+                    body: JSON.stringify({
+                        category: category,
+                        name: name,
+                        price: price,
+                        old_price: oldPrice,
+                        sizes: sizesRaw,
+                        qty: qty,
+                        img: finalImg
+                    })
+                });
+
+                if (!res.ok) {
+                    const errText = await res.text();
+                    throw new Error("Ошибка базы: " + errText);
+                }
+
+                document.getElementById("new-name").value = "";
+                document.getElementById("new-price").value = "";
+                document.getElementById("new-old-price").value = "";
+                document.getElementById("new-sizes").value = "";
+                document.getElementById("new-qty").value = "";
+                document.getElementById("new-photo-url").value = "";
+                document.getElementById("file-label-text").innerText = "📷 Загрузить фото из галереи";
+                selectedBlob = null;
+
+                await loadProductsFromCloud();
+                alert("✅ Модель добавлена в каталог!");
+            } catch (e) {
+                alert("Ошибка: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "+ Сохранить модель";
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Удалить эту модель из каталога?")) return;
+            await fetch(SUPABASE_URL + "/rest/v1/lingerie_products?id=eq." + id, {
+                method: "DELETE",
+                headers: sbHeaders()
+            });
+            await loadProductsFromCloud();
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById("admin-list");
+            list.innerHTML = products.map(function(p) {
+                return '<div class="cart-item">' +
+                    '<div><b>' + p.name + '</b><br><small style="color:#a19498;">' + p.price + ' ₽ • Размеры: ' + p.sizes + ' • Остаток: ' + p.qty + ' шт.</small></div>' +
+                    '<button class="remove-btn" onclick="deleteProduct(' + p.id + ')">Удалить</button>' +
+                '</div>';
+            }).join("");
+        }
+
+        async function submitOrder() {
+            const name = document.getElementById("client-name").value.trim() || "Не указано";
+            const phone = document.getElementById("client-phone").value.trim();
+            const delivery = document.getElementById("delivery-type").value;
+            const address = document.getElementById("client-address").value.trim();
+            const payMethod = document.getElementById("payment-method").value;
+
+            if (!phone) {
+                alert("Введите ваш номер телефона для связи!");
+                return;
+            }
+
+            if (payMethod === "sbp" && !receiptFileBlob) {
+                alert("Пожалуйста, прикрепите скриншот чека об оплате по СБП!");
+                return;
+            }
+
+            const btn = document.getElementById("submit-btn");
+            btn.disabled = true;
+            btn.innerText = "Отправка заказа...";
+
+            const username = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.username)
+                ? "@" + tg.initDataUnsafe.user.username
+                : "без ника";
+            const total = calcTotal();
+            const itemsText = cart.map(function(i, idx) {
+                return (idx + 1) + ". " + i.name + " (размер " + i.size + ") — " + i.price + " ₽";
+            }).join("\n");
+
+            const payStatusText = payMethod === "sbp"
+                ? "💳 СБП (Чек прикреплён — проверьте зачисление!)"
+                : "💵 Оплата при получении";
+
+            const captionText = "🛍️ НОВЫЙ ЗАКАЗ!\n\n" +
+                                "👤 Клиент: " + name + " (" + username + ")\n" +
+                                "📞 Телефон: " + phone + "\n" +
+                                "💰 Оплата: " + payStatusText + "\n" +
+                                "🚚 Доставка: " + delivery + "\n" +
+                                (address ? "📍 Адрес: " + address + "\n" : "") +
+                                "\n✨ Состав заказа:\n" + itemsText + "\n\n" +
+                                "💎 ИТОГО: " + total.toLocaleString() + " ₽";
+
+            try {
+                let res;
+                if (payMethod === "sbp" && receiptFileBlob) {
+                    const formData = new FormData();
+                    formData.append("chat_id", ADMIN_ID);
+                    formData.append("photo", receiptFileBlob, "receipt.jpg");
+                    formData.append("caption", captionText);
+
+                    const photoUrl = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendPhoto";
+                    res = await fetch(photoUrl, {
+                        method: "POST",
+                        body: formData
+                    });
+                } else {
+                    const msgUrl = "https://api." + "telegram.org/bot" + BOT_TOKEN + "/sendMessage";
+                    res = await fetch(msgUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ chat_id: ADMIN_ID, text: captionText })
+                    });
+                }
+
+                if (res.ok) {
+                    for (const c of cart) {
+                        const prod = products.find(function(p) { return p.id === c.id; });
+                        if (prod && prod.qty > 0) {
+                            const newQty = prod.qty - 1;
+                            await fetch(SUPABASE_URL + "/rest/v1/lingerie_products?id=eq." + c.id, {
+                                method: "PATCH",
+                                headers: sbHeaders(),
+                                body: JSON.stringify({ qty: newQty })
+                            });
+                        }
+                    }
+
+                    cart = [];
+                    receiptFileBlob = null;
+                    const lbl = document.getElementById("receipt-label-text");
+                    lbl.classList.remove("uploaded");
+                    lbl.innerText = "📎 Прикрепить скриншот чека об оплате";
+                    updateBadges();
+                    await loadProductsFromCloud();
+
+                    alert("✅ Заказ оформлен! Менеджер проверит оплату и скоро свяжется с вами.");
+                    switchTab("shop-screen", document.getElementById("tab-shop"));
+                } else {
+                    alert("Ошибка отправки. Зайдите в бота и нажмите /start.");
+                }
+            } catch (e) {
+                alert("Ошибка сети. Попробуйте ещё раз.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Подтвердить заказ";
+            }
+        }
+
+        updateSbpUI();
+        updateBadges();
+        loadProductsFromCloud();
+    </script>
+</body>
+</html>
